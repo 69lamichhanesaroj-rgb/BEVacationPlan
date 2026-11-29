@@ -39,6 +39,8 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<EmployeeService>();
+builder.Services.AddScoped<HolidayRuleService>();
+builder.Services.AddScoped<SeedHolidayRule>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -76,10 +78,13 @@ using (var scope = app.Services.CreateScope())
     db.CreateTable<User>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
     db.CreateTable<Employee>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
     db.CreateTable<WorkScheduleDay>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
+    db.CreateTable<HolidayRule>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_HolidayRules_Key_Date ON HolidayRules (RuleKey, EffectiveFrom)");
     db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_Employee_UserId ON Employees (UserId)");
     db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_WorkScheduleDay_Version ON WorkScheduleDays (EmployeeId, ValidFrom, Weekday)");
     scope.ServiceProvider.GetRequiredService<SeedRole>().SeedRoles();
     scope.ServiceProvider.GetRequiredService<SeedUser>().SeedUsers();
+    scope.ServiceProvider.GetRequiredService<SeedHolidayRule>().Seed();
 }
 
 
