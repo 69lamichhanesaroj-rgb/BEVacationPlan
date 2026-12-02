@@ -59,6 +59,12 @@ builder.Services
         };
     });
 
+builder.Services.AddHttpClient<PublicHolidayClient>(client =>
+{
+    client.BaseAddress = new Uri("https://date.nager.at/");  // Set the base address for the HTTP client to the public holiday API. This allows the client to make requests to this API without needing to specify the full URL each time.
+    client.Timeout = TimeSpan.FromSeconds(10); // Set a timeout for the HTTP request to avoid hanging indefinitely if the external service is slow or unresponsive.
+});
+
 
 builder.Services.AddAuthorization();
 
@@ -85,6 +91,9 @@ using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<SeedRole>().SeedRoles();
     scope.ServiceProvider.GetRequiredService<SeedUser>().SeedUsers();
     scope.ServiceProvider.GetRequiredService<SeedHolidayRule>().Seed();
+    
+    db.CreateTable<NonWorkingDay>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_NonWorkingDays_Date ON NonWorkingDays (Date)"); // Ensure that the Date column in the NonWorkingDays table is unique, preventing duplicate entries for the same date.
 }
 
 

@@ -43,3 +43,8 @@ public record HolidayRuleDto(int Id, string Key, string Value, DateOnly Effectiv
 public record AddHolidayRuleRequest([Required] string Key, [Required] string Value, DateOnly EffectiveFrom);
 
 public record ApplyPresetRequest([Required] string PresetName, DateOnly EffectiveFrom);
+
+public record NonWorkingDayDto(int Id, DateOnly Date, string Name, string Kind);
+public record AddCompanyDayRequest(
+    DateOnly Date,
+    [Required, MinLength(2), MaxLength(100)] string Name);
