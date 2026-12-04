@@ -19,4 +19,6 @@ public class AppDataConnection(DataOptions options) : DataConnection(options)
     
     public ITable<LedgerEntry> LedgerEntries => this.GetTable<LedgerEntry>();
     
+    public ITable<HolidayRequest> HolidayRequests => this.GetTable<HolidayRequest>();
+    
 }

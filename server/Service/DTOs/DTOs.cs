@@ -53,3 +53,12 @@ public record LedgerEntryDto(int Id,string Account, string EntryType, DateOnly E
 public record BalanceLineDto(string Account, decimal TotalHours, decimal AvailableHours);
 
 public record BalanceDto(int EmployeeId, DateOnly Date, bool IncludesProjection, List<BalanceLineDto> Accounts);
+
+public record SubmitHolidayRequest([Required] string Account, DateOnly StartDate, DateOnly EndDate, string? Comment);
+public record RequestDayDto(DateOnly Date, decimal Hours, string Note);
+
+public record RequestPreviewDto(string Account, DateOnly StartDate, DateOnly EndDate, decimal TotalHours,
+    List<RequestDayDto> Days, decimal AvailableBefore, decimal AvailableAfter, bool CanSubmit, List<string> Problems);
+
+public record HolidayRequestDto(int Id, int EmployeeId, string EmployeeName, string Account, DateOnly StartDate,
+    DateOnly EndDate, decimal Hours, string Status, string? Comment, DateTime CreatedAtUtc);

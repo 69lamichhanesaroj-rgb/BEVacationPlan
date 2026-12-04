@@ -48,8 +48,8 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
     public BalanceDto GetBalance(int employeeId, DateOnly date)
     {
         var today = Today;
-        if(date> today.AddYears(2))
-            throw new ArgumentException("Balance cannot be calculated for a date more than 2 years in the future.");
+        if(date> today.AddYears(3))
+            throw new ArgumentException("The date can be at most 3 years ahead.");
     
                 var employee = GetEmployee(employeeId);
         PostMissingAccruals(employee);

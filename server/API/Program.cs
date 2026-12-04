@@ -42,6 +42,7 @@ builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<HolidayRuleService>();
 builder.Services.AddScoped<SeedHolidayRule>();
 builder.Services.AddScoped<LedgerService>();
+builder.Services.AddScoped<HolidayRequestService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -99,6 +100,8 @@ using (var scope = app.Services.CreateScope())
     
     db.CreateTable<LedgerEntry>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_Accrual ON LedgerEntries (EmployeeId, Account, EntryDate) WHERE EntryType = 'Accrual'");
+    
+    db.CreateTable<HolidayRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
 }
 
 

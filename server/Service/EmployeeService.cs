@@ -148,4 +148,20 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         var minutes = rows.Where(r => r.ValidFrom == version).Sum(r => r.EndMinutes - r.StartMinutes);
         return Math.Round(minutes / 60m, 2);
     }
+    
+    public static int WorkMinutesOn(List<WorkScheduleDay> rows, DateOnly date)
+    {
+        // Find the most recent version of the schedule that is valid on or before the given date. If there is no such version, use the oldest version.
+        var started = rows.Where(r => r.ValidFrom <= date).ToList();
+        if (started.Count == 0)
+            return 0;
+        var version = started.Max(r => r.ValidFrom); // choose the current schedule version.
+        var weekday = ((int)date.DayOfWeek + 6) % 7 + 1; // .NET's DayOfWeek is Sunday = 0, Monday = 1 ... Saturday = 6
+        
+        var row = rows.FirstOrDefault(r => r.ValidFrom == version && r.Weekday == weekday);
+        
+
+        // Sum the minutes for that version.
+        return rows.Where(r => r.ValidFrom == version).Sum(r => r.EndMinutes - r.StartMinutes); // no row means day off or weekend
+    }
 }
