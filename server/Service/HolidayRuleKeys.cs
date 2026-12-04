@@ -14,5 +14,10 @@ public static class HolidayRuleKeys
     // Which keys are true/false and which are numbers. Used to validate what the owner types.
     public static readonly string[] BoolKeys = [Week6Enabled, TransferEnabled];
     public static readonly string[] DecimalKeys =
-        [Week15DaysPerMonth, Week6HoursPerMonth, FullTimeWeeklyHours, DebtMaxWeeks, TransferMaxDays];
+        [Week15DaysPerMonth, Week6HoursPerMonth, FullTimeWeeklyHours, DebtMaxWeeks, TransferMaxDays,
+         Week15DaysPerCalendarDay, Week6HoursPerCalendarDay];
+    
+    public const string Week15DaysPerCalendarDay = "Week15.DaysPerCalendarDay";   // partial months, weeks 1-5
+    public const string Week6HoursPerCalendarDay = "Week6.HoursPerCalendarDay";   // partial months, week 6
+    
 }

@@ -16,4 +16,7 @@ public class AppDataConnection(DataOptions options) : DataConnection(options)
     public ITable<HolidayRule> HolidayRules => this.GetTable<HolidayRule>();
     
     public ITable<NonWorkingDay> NonWorkingDays => this.GetTable<NonWorkingDay>();
+    
+    public ITable<LedgerEntry> LedgerEntries => this.GetTable<LedgerEntry>();
+    
 }

@@ -48,3 +48,8 @@ public record NonWorkingDayDto(int Id, DateOnly Date, string Name, string Kind);
 public record AddCompanyDayRequest(
     DateOnly Date,
     [Required, MinLength(2), MaxLength(100)] string Name);
+    
+public record LedgerEntryDto(int Id,string Account, string EntryType, DateOnly EntryDate, decimal Hours, int? RequestId, string Note);
+public record BalanceLineDto(string Account, decimal TotalHours, decimal AvailableHours);
+
+public record BalanceDto(int EmployeeId, DateOnly Date, bool IncludesProjection, List<BalanceLineDto> Accounts);

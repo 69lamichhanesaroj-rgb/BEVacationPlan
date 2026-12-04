@@ -135,7 +135,7 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         return date.AddDays(-daysSinceMonday);   //  Subtract that many days to get back to Monday
     }
 
-    private static decimal WeeklyHoursOn(List<WorkScheduleDay> rows, DateOnly date)
+    public static decimal WeeklyHoursOn(List<WorkScheduleDay> rows, DateOnly date)
     {
         if (rows.Count == 0)
             return 0;
