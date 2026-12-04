@@ -41,6 +41,7 @@ builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<HolidayRuleService>();
 builder.Services.AddScoped<SeedHolidayRule>();
+builder.Services.AddScoped<LedgerService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -94,6 +95,10 @@ using (var scope = app.Services.CreateScope())
     
     db.CreateTable<NonWorkingDay>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_NonWorkingDays_Date ON NonWorkingDays (Date)"); // Ensure that the Date column in the NonWorkingDays table is unique, preventing duplicate entries for the same date.
+    
+    
+    db.CreateTable<LedgerEntry>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_Accrual ON LedgerEntries (EmployeeId, Account, EntryDate) WHERE EntryType = 'Accrual'");
 }
 
 

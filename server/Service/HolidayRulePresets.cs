@@ -20,7 +20,9 @@ public static class HolidayRulePresets
             [HolidayRuleKeys.FullTimeWeeklyHours] = "37",
             [HolidayRuleKeys.DebtMaxWeeks] = "1",
             [HolidayRuleKeys.TransferEnabled] = "false",
-            [HolidayRuleKeys.TransferMaxDays] = "5"
+            [HolidayRuleKeys.TransferMaxDays] = "5",
+            [HolidayRuleKeys.Week15DaysPerCalendarDay] = "0.07",
+            [HolidayRuleKeys.Week6HoursPerCalendarDay] = "0.103"  // 2.08 / 30 = 0.07, 3.083 / 30 = 0.103
         },
         [FerielovenPlusWeek6] = new() // This is the default preset, used when seeding the database
         {
@@ -30,7 +32,9 @@ public static class HolidayRulePresets
             [HolidayRuleKeys.FullTimeWeeklyHours] = "37",
             [HolidayRuleKeys.DebtMaxWeeks] = "1",
             [HolidayRuleKeys.TransferEnabled] = "false",
-            [HolidayRuleKeys.TransferMaxDays] = "5"
+            [HolidayRuleKeys.TransferMaxDays] = "5",
+            [HolidayRuleKeys.Week15DaysPerCalendarDay] = "0.07",
+            [HolidayRuleKeys.Week6HoursPerCalendarDay] = "0.103",
         }
     };
 }
