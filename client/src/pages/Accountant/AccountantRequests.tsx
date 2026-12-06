@@ -11,7 +11,7 @@ type Props = {
 };
 
 function needsReview(request: HolidayRequest): boolean {
-    return request.status === "pending" || request.status === "cancelling";
+    return request.status === "Pending" || request.status === "Cancelling";
 }
 
 export function AccountantRequests({ employees, requests, transfers, onSaved }: Props) {
@@ -45,7 +45,6 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                         <th>Employee</th>
                         <th>Account</th>
                         <th>Dates</th>
-                        <th>Workdays</th>
                         <th>Hours</th>
                         <th>Status</th>
                         <th>Comment</th>
@@ -57,8 +56,7 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                         <tr key={request.id}>
                             <td>{employeeName(request.employeeId)}</td>
                             <td>{accountName(request.account)}</td>
-                            <td>{request.from}–{request.to}</td>
-                            <td>{request.workdays}</td>
+                            <td>{request.startDate}–{request.endDate}</td>
                             <td>{request.hours.toFixed(2)}</td>
                             <td className="capitalize">{request.status}</td>
                             <td>{request.comment}</td>
@@ -99,7 +97,7 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                             <td className="capitalize">{transfer.status}</td>
                             <td>{transfer.comment}</td>
                             <td>
-                                {transfer.status === "pending" && (
+                                {transfer.status === "Pending" && (
                                     <button className="btn btn-outline btn-sm" onClick={() => setReviewTransfer(transfer)}>
                                         Review
                                     </button>

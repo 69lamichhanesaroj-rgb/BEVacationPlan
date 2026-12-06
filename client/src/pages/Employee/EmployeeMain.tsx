@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import type { Absence, HolidayRequest, TransferRequest, User } from "@/Types";
-import { getAbsences, getHolidays, getMyRequests, getMyTransfers } from "@/api/FakeApi";
+import { getAbsences, getMyTransfers } from "@/api/FakeApi";
+import { api } from "@/api/client";
 import { TopBar } from "@/components/TopBar";
 import { EmployeeDashboard } from "@/pages/Employee/EmployeeDashboard";
 import { EmployeeCalendar } from "@/pages/Employee/EmployeeCalendar";
@@ -17,10 +18,11 @@ export function EmployeeMain({ me, onLogout }: Props) {
     const [holidays, setHolidays] = useState<string[]>([]);
 
     async function load() {
-        setRequests(await getMyRequests());
+        setRequests(await api.holidayRequestMine());
+        const days = await api.nonWorkingDayGetRange();
+        setHolidays(days.map((d) => d.date));
         setTransfers(await getMyTransfers());
         setAbsences(await getAbsences());
-        setHolidays(await getHolidays());
     }
 
     useEffect(() => {

@@ -23,7 +23,7 @@ function startOfMonth(date: Date): Date {
 }
 
 function CalendarDay({ day: _day, children, modifiers, ...props }: DayButtonProps) {
-    const marker = modifiers.approved ? "approved" : modifiers.pending ? "pending" : null;
+    const marker = modifiers.approved ? "Approved" : modifiers.pending ? "Pending" : null;
 
     return (
         <button {...props}>
@@ -40,7 +40,7 @@ export function HolidayCalendar({ requests, holidays, selectedDay, onDayClick, h
 
     function covers(date: Date, status: HolidayRequest["status"]): boolean {
         const iso = toIso(date);
-        return requests.some((r) => r.status === status && iso >= r.from && iso <= r.to);
+        return requests.some((r) => r.status === status && iso >= r.startDate && iso <= r.endDate);
     }
 
     return (
@@ -65,8 +65,8 @@ export function HolidayCalendar({ requests, holidays, selectedDay, onDayClick, h
                 showOutsideDays={false}
                 modifiers={{
                     holiday: (date: Date) => holidays.includes(toIso(date)),
-                    approved: (date: Date) => covers(date, "approved") || covers(date, "cancelling"),
-                    pending: (date: Date) => covers(date, "pending"),
+                    approved: (date: Date) => covers(date, "Approved") || covers(date, "Cancelling"),
+                    pending: (date: Date) => covers(date, "Pending"),
                     weekend: { dayOfWeek: [0, 6] },
                     selected: (date: Date) => toIso(date) === selectedDay,
                 }}

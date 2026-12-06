@@ -13,8 +13,8 @@ export function ReviewTransferModal({ transfer, employee, onClose, onSaved }: Pr
     const [comment, setComment] = useState(transfer.comment);
     const [error, setError] = useState<string | null>(null);
 
-    async function save(status: "approved" | "rejected") {
-        if (status === "rejected" && comment.trim() === "") {
+    async function save(status: "Approved" | "Rejected") {
+        if (status === "Rejected" && comment.trim() === "") {
             setError("A comment is required when rejecting.");
             return;
         }
@@ -44,8 +44,8 @@ export function ReviewTransferModal({ transfer, employee, onClose, onSaved }: Pr
                 {error && <p className="error">{error}</p>}
 
                 <div className="modal-actions">
-                    <button className="btn btn-primary" onClick={() => save("approved")}>Approve</button>
-                    <button className="btn btn-outline" onClick={() => save("rejected")}>Reject</button>
+                    <button className="btn btn-primary" onClick={() => save("Approved")}>Approve</button>
+                    <button className="btn btn-outline" onClick={() => save("Rejected")}>Reject</button>
                     <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
                 </div>
             </div>

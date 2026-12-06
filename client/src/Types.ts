@@ -1,10 +1,12 @@
+import type { HolidayRequestDto } from "@/api/Api";
+
 export type Role = "employee" | "accountant" | "admin";
 export interface User { id: number; email: string; username: string; role: Role }
 
-export type Account = "weeks1_5" | "week6";
+export type Account = "Week15" | "Week6";
 
-export function accountName(account: Account): string {
-    return account === "weeks1_5" ? "Weeks 1–5" : "Week 6";
+export function accountName(account: string): string {
+    return account === "Week15" ? "Weeks 1–5" : "Week 6";
 }
 
 export interface Balance {
@@ -15,20 +17,10 @@ export interface Balance {
     description: string;
 }
 
-// "cancelling" = the employee asked to cancel an approved holiday, waiting for the accountant.
-export type RequestStatus = "pending" | "approved" | "rejected" | "cancelling" | "cancelled";
+// "Cancelling" = the employee asked to cancel an approved holiday, waiting for the accountant.
+export type RequestStatus = "Pending" | "Approved" | "Rejected" | "Withdrawn" | "Cancelling" | "Cancelled";
 
-export interface HolidayRequest {
-    id: number;
-    employeeId: number;
-    account: Account;
-    from: string;
-    to: string;
-    workdays: number;
-    hours: number;
-    status: RequestStatus;
-    comment: string;
-}
+export type HolidayRequest = HolidayRequestDto;
 
 // A holiday shown in the shared calendar, so everyone can see who is away.
 export interface Absence {
@@ -36,7 +28,7 @@ export interface Absence {
     employeeName: string;
     from: string;
     to: string;
-    status: RequestStatus;
+    status: string;
 }
 
 export interface TransferRequest {
@@ -44,7 +36,7 @@ export interface TransferRequest {
     employeeId: number;
     account: Account;
     hours: number;
-    status: "pending" | "approved" | "rejected";
+    status: "Pending" | "Approved" | "Rejected";
     comment: string;
 }
 

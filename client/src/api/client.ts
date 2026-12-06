@@ -46,3 +46,8 @@ export const api = new Api({
     baseUrl: apiUrl,
     customFetch: fetchWithToken as typeof fetch,
 }).api;
+
+// The backend sends errors as { message: "..." }, the generated client throws them with the body in "error"
+export function errorMessage(e: any): string {
+    return e?.error?.message ?? "Something went wrong, please try again.";
+}

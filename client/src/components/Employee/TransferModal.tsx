@@ -5,7 +5,7 @@ import { createTransfer } from "@/api/FakeApi";
 type Props = { onClose: () => void; onSaved: () => void };
 
 export function TransferModal({ onClose, onSaved }: Props) {
-    const [account, setAccount] = useState<Account>("weeks1_5");
+    const [account, setAccount] = useState<Account>("Week15");
     const [hours, setHours] = useState(0);
     const [error, setError] = useState<string | null>(null);
 
@@ -26,8 +26,8 @@ export function TransferModal({ onClose, onSaved }: Props) {
                 <label>
                     Account{" "}
                     <select value={account} onChange={(e) => setAccount(e.target.value as Account)}>
-                        <option value="weeks1_5">Weeks 1–5</option>
-                        <option value="week6">Week 6</option>
+                        <option value="Week15">Weeks 1–5</option>
+                        <option value="Week6">Week 6</option>
                     </select>
                 </label>
                 <label>

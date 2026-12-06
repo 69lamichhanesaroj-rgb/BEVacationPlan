@@ -28,9 +28,9 @@ export function AccountantEmployees({ employees, requests }: Props) {
                 </thead>
                 <tbody>
                 {employees.map((employee) => {
-                    const weeks1_5 = employee.balances.find((b) => b.account === "weeks1_5");
-                    const week6 = employee.balances.find((b) => b.account === "week6");
-                    const pending = requests.filter((r) => r.employeeId === employee.user.id && r.status === "pending");
+                    const weeks1_5 = employee.balances.find((b) => b.account === "Week15");
+                    const week6 = employee.balances.find((b) => b.account === "Week6");
+                    const pending = requests.filter((r) => r.employeeId === employee.user.id && r.status === "Pending");
 
                     return (
                         <tr key={employee.user.id}>

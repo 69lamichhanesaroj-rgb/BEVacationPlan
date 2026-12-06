@@ -6,8 +6,8 @@ type Props = { request: HolidayRequest; onClose: () => void; onSaved: () => void
 
 export function ObstacleModal({ request, onClose, onSaved }: Props) {
     const [type, setType] = useState<ObstacleType>("illness-during");
-    const [from, setFrom] = useState(request.from);
-    const [to, setTo] = useState(request.from);
+    const [from, setFrom] = useState(request.startDate);
+    const [to, setTo] = useState(request.startDate);
     const [docRef, setDocRef] = useState("");
 
     async function submit() {
