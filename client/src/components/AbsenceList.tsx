@@ -13,7 +13,7 @@ export function AbsenceList({ day, absences, onRequest }: Props) {
         );
     }
 
-    const away = absences.filter((a) => a.from <= day && day <= a.to);
+    const away = absences.filter((a) => a.startDate <= day && day <= a.endDate);
 
     return (
         <section className="card">
@@ -28,7 +28,7 @@ export function AbsenceList({ day, absences, onRequest }: Props) {
             ) : (
                 <ul className="day-list">
                     {away.map((absence) => (
-                        <li key={absence.requestId}>
+                        <li key={absence.id}>
                             <strong>{absence.employeeName}</strong>
                             <span className="capitalize">{absence.status}</span>
                         </li>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ObstacleModal } from "@/components/Employee/ObstacleModal";
 import { accountName, type HolidayRequest } from "@/Types";
 import { requestCancellation } from "@/api/FakeApi";
-import { api } from "@/api/client";
+import { api, errorMessage } from "@/api/client";
 
 type Props = { requests: HolidayRequest[]; onSaved: () => void };
 
@@ -16,8 +16,12 @@ export function RequestsTable({ requests, onSaved }: Props) {
     }
 
     async function cancel(request: HolidayRequest) {
-        await requestCancellation(request.id);
-        onSaved();
+        try {
+            await requestCancellation(request.id);
+            onSaved();
+        } catch (e) {
+            alert(errorMessage(e));
+        }
     }
 
     return (

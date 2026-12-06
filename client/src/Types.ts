@@ -1,4 +1,4 @@
-import type { HolidayRequestDto } from "@/api/Api";
+import type { BalanceLineDto, EmployeeDto, HolidayRequestDto } from "@/api/Api";
 
 export type Role = "employee" | "accountant" | "admin";
 export interface User { id: number; email: string; username: string; role: Role }
@@ -22,18 +22,16 @@ export type RequestStatus = "Pending" | "Approved" | "Rejected" | "Withdrawn" | 
 
 export type HolidayRequest = HolidayRequestDto;
 
+// An employee with their balance today, shown on the accountant pages
+export type EmployeeWithBalances = EmployeeDto & { balances: BalanceLineDto[] };
+
 // A holiday shown in the shared calendar, so everyone can see who is away.
-export interface Absence {
-    requestId: number;
-    employeeName: string;
-    from: string;
-    to: string;
-    status: string;
-}
+export type Absence = HolidayRequest;
 
 export interface TransferRequest {
     id: number;
     employeeId: number;
+    employeeName: string;
     account: Account;
     hours: number;
     status: "Pending" | "Approved" | "Rejected";

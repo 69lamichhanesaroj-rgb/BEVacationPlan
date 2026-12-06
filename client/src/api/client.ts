@@ -49,5 +49,5 @@ export const api = new Api({
 
 // The backend sends errors as { message: "..." }, the generated client throws them with the body in "error"
 export function errorMessage(e: any): string {
-    return e?.error?.message ?? "Something went wrong, please try again.";
+    return e?.error?.message ?? e?.message ?? "Something went wrong, please try again.";
 }

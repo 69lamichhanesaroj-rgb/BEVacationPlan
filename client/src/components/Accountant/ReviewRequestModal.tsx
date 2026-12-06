@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { accountName, type Employee, type HolidayRequest, type RequestStatus } from "@/Types";
+import { accountName, type EmployeeWithBalances, type HolidayRequest, type RequestStatus } from "@/Types";
 import { updateRequest } from "@/api/FakeApi";
+import { errorMessage } from "@/api/client";
 
 type Props = {
     request: HolidayRequest;
-    employee: Employee;
+    employee: EmployeeWithBalances;
     onClose: () => void;
     onSaved: () => void;
 };
@@ -16,7 +17,7 @@ export function ReviewRequestModal({ request, employee, onClose, onSaved }: Prop
     // "Cancelling" means the employee wants to cancel a holiday that was already approved.
     const isCancellation = request.status === "Cancelling";
     const balance = employee.balances.find((b) => b.account === request.account);
-    const availableHours = balance ? balance.remainingHours : 0;
+    const availableHours = balance ? balance.availableHours : 0;
 
     async function save(approve: boolean) {
         if (!approve && comment.trim() === "") {
@@ -31,16 +32,20 @@ export function ReviewRequestModal({ request, employee, onClose, onSaved }: Prop
             status = approve ? "Approved" : "Rejected";
         }
 
-        await updateRequest(request.id, status, comment);
-        onSaved();
-        onClose();
+        try {
+            await updateRequest(request.id, status, comment);
+            onSaved();
+            onClose();
+        } catch (e) {
+            setError(errorMessage(e));
+        }
     }
 
     return (
         <div className="modal">
             <div className="modal-box">
                 <h3>{isCancellation ? "Review cancellation" : "Review request"}</h3>
-                <p>{employee.user.username} · {accountName(request.account)}</p>
+                <p>{request.employeeName} · {accountName(request.account)}</p>
                 <p>{request.startDate}–{request.endDate} · {request.hours.toFixed(2)}h</p>
 
                 {isCancellation ? (

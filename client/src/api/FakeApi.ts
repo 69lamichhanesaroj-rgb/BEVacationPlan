@@ -117,7 +117,7 @@ let requests: HolidayRequest[] = [
 let nextRequestId = 8;
 
 let transfers: TransferRequest[] = [
-    { id: 1, employeeId: 5, account: "Week15", hours: 37, status: "Pending", comment: "" },
+    { id: 1, employeeId: 5, employeeName: "lars", account: "Week15", hours: 37, status: "Pending", comment: "" },
 ];
 let nextTransferId = 2;
 
@@ -176,32 +176,12 @@ export async function getEmployees(): Promise<Employee[]> {
     return [...employees];
 }
 
-export async function getRequests(): Promise<HolidayRequest[]> {
-    await wait();
-    return [...requests];
-}
 
 export async function getAbsences(): Promise<Absence[]> {
     await wait();
-    const result: Absence[] = [];
-    for (const request of requests) {
-        if (request.status === "Rejected" || request.status === "Withdrawn" || request.status === "Cancelled") continue;
-        const employee = employees.find((e) => e.user.id === request.employeeId);
-        result.push({
-            requestId: request.id,
-            employeeName: employee ? employee.user.username : "Unknown",
-            from: request.startDate,
-            to: request.endDate,
-            status: request.status,
-        });
-    }
-    return result;
+    return requests.filter((r) => r.status === "Pending" || r.status === "Approved" || r.status === "Cancelling");
 }
 
-export async function getHolidays(): Promise<string[]> {
-    await wait();
-    return calendarDays.map((d) => d.date);
-}
 
 export async function getParameters(): Promise<Parameter[]> {
     await wait();
@@ -291,31 +271,16 @@ export async function updateEmployee(id: number, input: EmployeeInput): Promise<
 
 
 
-export async function requestCancellation(id: number): Promise<void> {
-    await wait();
-    const request = requests.find((r) => r.id === id);
-    if (request) {
-        request.status = "Cancelling";
-        addHistory(`${currentUser.username} asked to cancel request ${id}.`);
-    }
+export async function requestCancellation(_id: number): Promise<void> {
+    throw new Error("Not available yet, the backend does not support this.");
 }
 
-export async function updateRequest(id: number, status: RequestStatus, comment: string): Promise<void> {
-    await wait();
-    const request = requests.find((r) => r.id === id);
-    if (request) {
-        request.status = status;
-        request.comment = comment;
-        addHistory(`Request ${id} ${status}.`);
-    }
+export async function updateRequest(_id: number, _status: RequestStatus, _comment: string): Promise<void> {
+    throw new Error("Not available yet, the backend does not support this.");
 }
 
-export async function reportObstacle(requestId: number, _type: ObstacleType, _from: string, _to: string, _docRef: string): Promise<void> {
-    await wait();
-    const r = requests.find((x) => x.id === requestId);
-    if (!r) throw new Error("Request not found");
-    r.comment = "Obstacle reported";
-    addHistory(`Obstacle reported for request ${requestId}.`);
+export async function reportObstacle(_requestId: number, _type: ObstacleType, _from: string, _to: string, _docRef: string): Promise<void> {
+    throw new Error("Not available yet, the backend does not support this.");
 }
 
 export async function getMyTransfers(): Promise<TransferRequest[]> {
@@ -330,7 +295,7 @@ export async function getTransfers(): Promise<TransferRequest[]> {
 
 export async function createTransfer(account: Account, hours: number): Promise<void> {
     await wait();
-    transfers.push({ id: nextTransferId++, employeeId: currentUser.id, account, hours, status: "Pending", comment: "" });
+    transfers.push({ id: nextTransferId++, employeeId: currentUser.id, employeeName: currentUser.username, account, hours, status: "Pending", comment: "" });
     addHistory(`${currentUser.username} asked to transfer ${hours}h to the next period.`);
 }
 

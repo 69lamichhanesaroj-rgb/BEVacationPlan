@@ -1,15 +1,14 @@
 import { useState } from "react";
-import { accountName, type Employee, type TransferRequest } from "@/Types";
+import { accountName, type TransferRequest } from "@/Types";
 import { updateTransfer } from "@/api/FakeApi";
 
 type Props = {
     transfer: TransferRequest;
-    employee: Employee;
     onClose: () => void;
     onSaved: () => void;
 };
 
-export function ReviewTransferModal({ transfer, employee, onClose, onSaved }: Props) {
+export function ReviewTransferModal({ transfer, onClose, onSaved }: Props) {
     const [comment, setComment] = useState(transfer.comment);
     const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +26,7 @@ export function ReviewTransferModal({ transfer, employee, onClose, onSaved }: Pr
         <div className="modal">
             <div className="modal-box">
                 <h3>Review transfer</h3>
-                <p>{employee.user.username} · {accountName(transfer.account)} · {transfer.hours.toFixed(2)}h</p>
+                <p>{transfer.employeeName} · {accountName(transfer.account)} · {transfer.hours.toFixed(2)}h</p>
                 <p>Up to 1 week can be moved to the next period, and only with a written agreement.</p>
 
                 <label>
