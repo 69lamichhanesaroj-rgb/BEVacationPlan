@@ -1,12 +1,13 @@
-﻿import { useState, type FormEvent } from "react";
-import { login } from "@/api/FakeApi.ts";
-import type {User} from "@/Types.ts";
+import { useState, type FormEvent } from "react";
+import { login } from "@/api/FakeApi";
+import type { User } from "@/Types";
 
 type Props = { onLogin: (user: User) => void };
 
 export function LoginPage({ onLogin }: Props) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
@@ -18,30 +19,24 @@ export function LoginPage({ onLogin }: Props) {
         try {
             const user = await login(email, password);
             onLogin(user);
-        } catch (err) {
+        } catch {
             setError("Invalid email or password");
         } finally {
             setLoading(false);
         }
     }
-    
-    function handleShowPassword() {
-        const passwordInput = document.getElementById("password") as HTMLInputElement | null;
-        if (passwordInput) {
-            passwordInput.type = passwordInput.type === "password" ? "text" : "password";
-        }
-    }
-    
+
     return (
         <main className="login">
             <h1>BUSINESS ESBJERG</h1>
-            
-            <p style={{visibility: error? "visible": "hidden"}} className="error">{error? error: "placeholder"}</p>
-            
+
+            <p className="error" style={{ visibility: error ? "visible" : "hidden" }}>{error ?? "placeholder"}</p>
+
             <form onSubmit={handleSubmit}>
                 <label>
                     <h3>Email: </h3>
-                    <input className="login-input"
+                    <input
+                        className="login-input"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Enter email"
@@ -52,21 +47,20 @@ export function LoginPage({ onLogin }: Props) {
                     <h3>Password: </h3>
                     <input
                         className="login-input"
-                        id="password"
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Enter password"
                     />
                 </label>
-                <div className="login-checkbox">
+                <label className="login-checkbox">
                     <input
                         type="checkbox"
-                        id="show-password"
-                        onClick={handleShowPassword}
-                        style={{ marginRight: "6px" }}
-                    />Show password
-                </div>
+                        checked={showPassword}
+                        onChange={(e) => setShowPassword(e.target.checked)}
+                    />
+                    Show password
+                </label>
                 <button className="btn btn-primary" type="submit" disabled={loading}>
                     {loading ? "Logging in..." : "Log in"}
                 </button>

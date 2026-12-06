@@ -97,6 +97,11 @@ button {
   letter-spacing: 0.5px;
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -157,6 +162,7 @@ button {
 }
 
 .topbar strong {
+  text-transform: uppercase;
   color: var(--accent);
   font-size: 15px;
   font-weight: 600;
@@ -253,6 +259,7 @@ button {
 .login .login-checkbox {
   display: flex;
   align-items: center;
+  gap: 6px;
   margin-bottom: 20px;
 }
 
@@ -314,7 +321,8 @@ button {
   box-sizing: border-box;
 }
 
-.cal-head {
+.cal-head,
+.section-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -322,7 +330,8 @@ button {
   margin-bottom: 16px;
 }
 
-.cal-head h3 {
+.cal-head h3,
+.section-head h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
@@ -331,8 +340,13 @@ button {
   white-space: nowrap;
 }
 
-.cal-head .hint {
+.cal-head .hint,
+.section-head .hint {
   margin: 0;
+}
+
+.table-wrap + .section-head {
+  margin-top: 28px;
 }
 
 /* DayPicker theme, see react-day-picker/style.css */
@@ -574,6 +588,10 @@ button {
   box-sizing: border-box;
 }
 
+.modal-box.wide {
+  width: 760px;
+}
+
 .modal-box h3 {
   margin: 0;
   font-size: 15px;
@@ -591,9 +609,9 @@ button {
 }
 
 .modal-box input,
-.modal-box select {
+.modal-box select,
+.modal-box textarea {
   width: 100%;
-  height: 42px;
   padding: 0 12px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
@@ -604,8 +622,19 @@ button {
   transition: border-color var(--transition);
 }
 
+.modal-box input,
+.modal-box select {
+  height: 42px;
+}
+
+.modal-box textarea {
+  padding: 10px 12px;
+  resize: vertical;
+}
+
 .modal-box input:focus,
-.modal-box select:focus {
+.modal-box select:focus,
+.modal-box textarea:focus {
   border-color: var(--accent);
 }
 
@@ -632,6 +661,95 @@ button {
   height: 42px;
 }
 
+/* Accountant */
+
+.check-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+}
+
+.check-list .ok {
+  color: var(--approved);
+}
+
+.check-list .bad {
+  color: #c0392b;
+}
+
+.day-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  background: var(--surface-muted);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.day-list span {
+  color: var(--muted);
+}
+
+/* Admin */
+
+.card-button {
+  margin-top: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.modal-box label.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.modal-box input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  accent-color: var(--accent);
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.week-grid label {
+  gap: 4px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.week-grid input {
+  padding: 0 4px;
+  text-align: center;
+}
+
 /* Responsive */
 
 @media (max-width: 700px) {
@@ -650,14 +768,24 @@ button {
     padding: 18px 16px 14px;
   }
 
-  .cal-head {
+  .cal-head,
+  .section-head {
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
 
-  .cal-head h3 {
+  .cal-head h3,
+  .section-head h3 {
     white-space: normal;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .week-grid {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .holiday-calendar {

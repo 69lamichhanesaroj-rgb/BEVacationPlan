@@ -1,8 +1,8 @@
-﻿import { useState } from "react";
-import { ObstacleModal } from "@/components/ObstacleModal.tsx";
-import type { HolidayRequest } from "@/Types.ts";
+import { useState } from "react";
+import { ObstacleModal } from "@/components/ObstacleModal";
+import { accountName, type HolidayRequest } from "@/Types";
 
-type Props = { requests: HolidayRequest[]; onSaved: (r: HolidayRequest) => void };
+type Props = { requests: HolidayRequest[]; onSaved: () => void };
 
 export function RequestsTable({ requests, onSaved }: Props) {
     const [reportFor, setReportFor] = useState<HolidayRequest | null>(null);
@@ -28,7 +28,7 @@ export function RequestsTable({ requests, onSaved }: Props) {
                             <td>
                                 {r.from}–{r.to}
                             </td>
-                            <td>{r.account === "weeks1_5" ? "1–5" : "6"}</td>
+                            <td>{accountName(r.account)}</td>
                             <td>{r.workdays}</td>
                             <td>{r.hours}</td>
                             <td className="capitalize">{r.status}</td>
@@ -45,7 +45,7 @@ export function RequestsTable({ requests, onSaved }: Props) {
                     </tbody>
                 </table>
             </div>
-            {reportFor && <ObstacleModal request={reportFor} onClose={() => setReportFor(null)} onSaved={() => setReportFor(null)} />}
+            {reportFor && <ObstacleModal request={reportFor} onClose={() => setReportFor(null)} onSaved={onSaved} />}
         </>
     );
 }

@@ -1,6 +1,6 @@
-﻿import type {Balance, HolidayRequest} from "@/Types.ts";
-import { BalanceCards } from "@/components/BalanceCards.tsx";
-import {RequestsTable} from "@/components/RequestsTable.tsx";
+import type { Balance, HolidayRequest } from "@/Types";
+import { BalanceCards } from "@/components/BalanceCards";
+import { RequestsTable } from "@/components/RequestsTable";
 
 type Props = { balances: Balance[]; requests: HolidayRequest[]; onSaved: () => void };
 

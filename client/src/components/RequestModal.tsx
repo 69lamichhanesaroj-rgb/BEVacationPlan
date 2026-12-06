@@ -1,6 +1,6 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import type { Account, Balance } from "@/Types";
-import  { costOfRange, createRequest } from "@/api/FakeApi";
+import { costOfRange, createRequest } from "@/api/FakeApi";
 
 type Props = { day: string; balances: Balance[]; onClose: () => void; onSaved: () => void };
 

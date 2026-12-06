@@ -1,6 +1,6 @@
-﻿import { useState } from "react";
-import type { HolidayRequest, ObstacleType } from "@/Types.ts";
-import { reportObstacle } from "@/api/FakeApi.ts";
+import { useState } from "react";
+import type { HolidayRequest, ObstacleType } from "@/Types";
+import { reportObstacle } from "@/api/FakeApi";
 
 type Props = { request: HolidayRequest; onClose: () => void; onSaved: () => void };
 
