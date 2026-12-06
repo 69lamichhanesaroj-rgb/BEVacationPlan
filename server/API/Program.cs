@@ -77,7 +77,8 @@ builder.Services.AddHttpClient<PublicHolidayClient>(client =>
 builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApiDocument();
+builder.Services.AddOpenApiDocument(settings =>
+    settings.SchemaSettings.SchemaProcessors.Add(new API.RequiredPropertiesProcessor())); // see RequiredPropertiesProcessor.cs
 
 
 var app = builder.Build(); // before this line we register the services and this line built the container and is locked, after this we request pipeline on app
