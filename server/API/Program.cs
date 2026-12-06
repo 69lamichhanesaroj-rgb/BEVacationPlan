@@ -38,6 +38,11 @@ builder.Services.AddSingleton<TokenGen>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RoleService>();
+builder.Services.AddScoped<EmployeeService>();
+builder.Services.AddScoped<HolidayRuleService>();
+builder.Services.AddScoped<SeedHolidayRule>();
+builder.Services.AddScoped<LedgerService>();
+builder.Services.AddScoped<HolidayRequestService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -56,6 +61,12 @@ builder.Services
         };
     });
 
+builder.Services.AddHttpClient<PublicHolidayClient>(client =>
+{
+    client.BaseAddress = new Uri("https://date.nager.at/");  // Set the base address for the HTTP client to the public holiday API. This allows the client to make requests to this API without needing to specify the full URL each time.
+    client.Timeout = TimeSpan.FromSeconds(10); // Set a timeout for the HTTP request to avoid hanging indefinitely if the external service is slow or unresponsive.
+});
+
 
 builder.Services.AddAuthorization();
 
@@ -73,9 +84,24 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDataConnection>();
     db.CreateTable<Role>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
     db.CreateTable<User>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
-    db.Execute("Create Unique Index IF NOT EXISTS IX_Users_Username ON Users (Username)");
+    db.CreateTable<Employee>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
+    db.CreateTable<WorkScheduleDay>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
+    db.CreateTable<HolidayRule>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_HolidayRules_Key_Date ON HolidayRules (RuleKey, EffectiveFrom)");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_Employee_UserId ON Employees (UserId)");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_WorkScheduleDay_Version ON WorkScheduleDays (EmployeeId, ValidFrom, Weekday)");
     scope.ServiceProvider.GetRequiredService<SeedRole>().SeedRoles();
     scope.ServiceProvider.GetRequiredService<SeedUser>().SeedUsers();
+    scope.ServiceProvider.GetRequiredService<SeedHolidayRule>().Seed();
+    
+    db.CreateTable<NonWorkingDay>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_NonWorkingDays_Date ON NonWorkingDays (Date)"); // Ensure that the Date column in the NonWorkingDays table is unique, preventing duplicate entries for the same date.
+    
+    
+    db.CreateTable<LedgerEntry>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_Accrual ON LedgerEntries (EmployeeId, Account, EntryDate) WHERE EntryType = 'Accrual'");
+    
+    db.CreateTable<HolidayRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
 }
 
 
