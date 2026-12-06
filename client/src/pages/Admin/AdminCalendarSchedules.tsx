@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CalendarDay, Employee, WorkSchedule } from "@/Types";
-import { CalendarDayModal } from "@/components/CalendarDayModal";
-import { ScheduleModal } from "@/components/ScheduleModal";
+import { CalendarDayModal } from "@/components/Admin/CalendarDayModal";
+import { ScheduleModal } from "@/components/Admin/ScheduleModal";
 
 type Props = {
     employees: Employee[];

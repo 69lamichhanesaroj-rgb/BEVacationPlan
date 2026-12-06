@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { HistoryEntry, Parameter } from "@/Types";
-import { ParameterModal } from "@/components/ParameterModal";
+import { ParameterModal } from "@/components/Admin/ParameterModal";
 
 type Props = { parameters: Parameter[]; history: HistoryEntry[]; onSaved: () => void };
 

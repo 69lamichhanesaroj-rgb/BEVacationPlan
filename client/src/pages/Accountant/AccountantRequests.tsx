@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { accountName, type Employee, type HolidayRequest } from "@/Types";
-import { ReviewRequestModal } from "@/components/ReviewRequestModal";
+import { ReviewRequestModal } from "@/components/Accountant/ReviewRequestModal";
 
 type Props = { employees: Employee[]; requests: HolidayRequest[]; onSaved: () => void };
 

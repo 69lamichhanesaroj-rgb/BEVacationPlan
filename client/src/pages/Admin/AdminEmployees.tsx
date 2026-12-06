@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ContractType, Employee } from "@/Types";
-import { EmployeeModal } from "@/components/EmployeeModal";
+import { EmployeeModal } from "@/components/Admin/EmployeeModal";
 
 type Props = { employees: Employee[]; onSaved: () => void };
 

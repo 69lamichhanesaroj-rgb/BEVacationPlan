@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ObstacleModal } from "@/components/ObstacleModal";
+import { ObstacleModal } from "@/components/Employee/ObstacleModal";
 import { accountName, type HolidayRequest } from "@/Types";
 
 type Props = { requests: HolidayRequest[]; onSaved: () => void };

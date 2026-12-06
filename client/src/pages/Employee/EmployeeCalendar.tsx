@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Balance, HolidayRequest } from "@/Types";
 import { HolidayCalendar } from "@/components/HolidayCalendar";
-import { RequestModal } from "@/components/RequestModal";
-import { RequestsTable } from "@/components/RequestsTable";
+import { RequestModal } from "@/components/Employee/RequestModal";
+import { RequestsTable } from "@/components/Employee/RequestsTable";
 
 type Props = { requests: HolidayRequest[]; balances: Balance[]; holidays: string[]; onSaved: () => void };
 

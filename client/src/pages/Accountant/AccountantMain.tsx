@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import type { Employee, HolidayRequest, User } from "@/Types";
 import { getEmployees, getHolidays, getRequests } from "@/api/FakeApi";
 import { TopBar } from "@/components/TopBar";
-import { EmployeeTable } from "@/components/EmployeeTable";
+import { AccountantEmployees } from "@/pages/Accountant/AccountantEmployees";
 import { AccountantRequests } from "@/pages/Accountant/AccountantRequests";
 import { AccountantCalendar } from "@/pages/Accountant/AccountantCalendar";
 
-const tabs = ["Dashboard", "Requests", "Calendar"];
+const tabs = ["Employees", "Requests", "Calendar"];
 
 type Props = { me: User; onLogout: () => void };
 
 export function AccountantMain({ me, onLogout }: Props) {
-    const [tab, setTab] = useState("Dashboard");
+    const [tab, setTab] = useState("Employees");
     const [employees, setEmployees] = useState<Employee[]>([]);
     const [requests, setRequests] = useState<HolidayRequest[]>([]);
     const [holidays, setHolidays] = useState<string[]>([]);
@@ -28,8 +28,8 @@ export function AccountantMain({ me, onLogout }: Props) {
 
     function renderTab() {
         switch (tab) {
-            case "Dashboard":
-                return <EmployeeTable employees={employees} requests={requests} />;
+            case "Employees":
+                return <AccountantEmployees employees={employees} requests={requests} />;
             case "Requests":
                 return <AccountantRequests employees={employees} requests={requests} onSaved={load} />;
             case "Calendar":

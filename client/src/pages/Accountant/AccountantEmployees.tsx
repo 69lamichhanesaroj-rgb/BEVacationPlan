@@ -13,7 +13,7 @@ function balanceText(balance: Balance | undefined) {
     );
 }
 
-export function EmployeeTable({ employees, requests }: Props) {
+export function AccountantEmployees({ employees, requests }: Props) {
     return (
         <div className="table-wrap">
             <table className="table">
