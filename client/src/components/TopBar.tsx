@@ -1,20 +1,21 @@
+import { NavLink } from "react-router";
+
 type Props = {
     username: string;
+    basePath: string;
     tabs: string[];
-    active: string;
-    onTab: (tab: string) => void;
     onLogout: () => void;
 };
 
-export function TopBar({ username, tabs, active, onTab, onLogout }: Props) {
+export function TopBar({ username, basePath, tabs, onLogout }: Props) {
     return (
         <header className="topbar">
             <strong>Business Esbjerg</strong>
             <nav>
                 {tabs.map((tab) => (
-                    <button key={tab} onClick={() => onTab(tab)} disabled={tab === active}>
+                    <NavLink key={tab} to={basePath + "/" + tab.toLowerCase()}>
                         {tab}
-                    </button>
+                    </NavLink>
                 ))}
             </nav>
             <span className="spacer">{username}</span>

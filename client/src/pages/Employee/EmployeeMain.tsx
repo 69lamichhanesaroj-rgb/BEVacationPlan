@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
 import type { Absence, HolidayRequest, TransferRequest, User } from "@/Types";
 import { getAbsences, getHolidays, getMyRequests, getMyTransfers } from "@/api/FakeApi";
 import { TopBar } from "@/components/TopBar";
@@ -10,7 +11,6 @@ const tabs = ["Dashboard", "Calendar"];
 type Props = { me: User; onLogout: () => void };
 
 export function EmployeeMain({ me, onLogout }: Props) {
-    const [tab, setTab] = useState("Dashboard");
     const [requests, setRequests] = useState<HolidayRequest[]>([]);
     const [transfers, setTransfers] = useState<TransferRequest[]>([]);
     const [absences, setAbsences] = useState<Absence[]>([]);
@@ -27,19 +27,14 @@ export function EmployeeMain({ me, onLogout }: Props) {
         load();
     }, []);
 
-    function renderTab() {
-        switch (tab) {
-            case "Dashboard":
-                return <EmployeeDashboard requests={requests} transfers={transfers} onSaved={load} />;
-            case "Calendar":
-                return <EmployeeCalendar requests={requests} absences={absences} holidays={holidays} onSaved={load} />;
-        }
-    }
-
     return (
         <main>
-            <TopBar username={me.username} tabs={tabs} active={tab} onTab={setTab} onLogout={onLogout} />
-            {renderTab()}
+            <TopBar username={me.username} basePath="/employee" tabs={tabs} onLogout={onLogout} />
+            <Routes>
+                <Route path="dashboard" element={<EmployeeDashboard requests={requests} transfers={transfers} onSaved={load} />} />
+                <Route path="calendar" element={<EmployeeCalendar requests={requests} absences={absences} holidays={holidays} onSaved={load} />} />
+                <Route path="*" element={<Navigate to="/employee/dashboard" />} />
+            </Routes>
         </main>
     );
 }
