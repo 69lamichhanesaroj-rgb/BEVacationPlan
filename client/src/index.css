@@ -345,7 +345,10 @@ button {
   margin: 0;
 }
 
-.table-wrap + .section-head {
+.table-wrap + .section-head,
+.cards + .section-head,
+.card + .section-head,
+.calendar-section + .section-head {
   margin-top: 28px;
 }
 
@@ -354,7 +357,7 @@ button {
   --rdp-accent-color: var(--accent);
   --rdp-accent-background-color: var(--accent-soft);
   --rdp-today-color: var(--accent);
-  --rdp-day_button-height: 58px;
+  --rdp-day_button-height: 40px;
   --rdp-day_button-border-radius: 8px;
   --rdp-weekday-opacity: 1;
   --rdp-nav-height: 2.5rem;
@@ -673,14 +676,6 @@ button {
   list-style: none;
 }
 
-.check-list .ok {
-  color: var(--approved);
-}
-
-.check-list .bad {
-  color: #c0392b;
-}
-
 .day-list {
   display: grid;
   gap: 10px;
@@ -715,39 +710,59 @@ button {
   gap: 14px;
 }
 
-.modal-box label.check-row {
-  display: flex;
-  align-items: center;
+.schedule-grid {
+  display: grid;
   gap: 8px;
-  color: var(--text);
+}
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 1fr;
+  gap: 8px;
+  align-items: center;
   font-size: 14px;
 }
 
-.modal-box input[type="checkbox"] {
-  width: auto;
-  height: auto;
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: transparent;
-  accent-color: var(--accent);
+/* Employee */
+
+.date-input {
+  height: 42px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font: inherit;
 }
 
-.week-grid {
+.holiday-calendar .cal-selected .rdp-day_button,
+.holiday-calendar .cal-selected .rdp-day_button:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Calendar next to the day panel */
+
+.calendar-layout {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
-.week-grid label {
-  gap: 4px;
-  font-size: 11px;
-  text-align: center;
+.calendar-layout .calendar-section {
+  margin-bottom: 0;
 }
 
-.week-grid input {
-  padding: 0 4px;
-  text-align: center;
+.calendar-layout + .section-head {
+  margin-top: 28px;
+}
+
+.panel-title {
+  margin: 20px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 /* Responsive */
@@ -784,12 +799,12 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .week-grid {
-    grid-template-columns: repeat(4, 1fr);
+  .calendar-layout {
+    grid-template-columns: 1fr;
   }
 
   .holiday-calendar {
-    --rdp-day_button-height: 44px;
+    --rdp-day_button-height: 36px;
   }
 
   .holiday-calendar .rdp-caption_label {

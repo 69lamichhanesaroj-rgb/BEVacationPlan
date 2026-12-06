@@ -6,7 +6,7 @@ function balanceText(balance: Balance | undefined) {
     if (!balance) return "—";
     return (
         <>
-            {balance.remainingDays}d / {balance.remainingHours}h
+            {balance.remainingHours.toFixed(2)}h ({balance.remainingDays}d)
             <br />
             <span className="hint">expires {balance.expiry}</span>
         </>

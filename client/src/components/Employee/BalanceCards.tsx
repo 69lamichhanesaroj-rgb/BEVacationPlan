@@ -6,7 +6,7 @@ export function BalanceCards({ balances }: { balances: Balance[] }) {
             {balances.map((b) => (
                 <section key={b.account} className="card">
                     <h2>{accountName(b.account)}</h2>
-                    <p>{b.remainingHours}h ({b.remainingDays}d) — expires {b.expiry}</p>
+                    <p>{b.remainingHours.toFixed(2)}h ({b.remainingDays}d) — expires {b.expiry}</p>
                     <p>{b.description}</p>
                 </section>
             ))}

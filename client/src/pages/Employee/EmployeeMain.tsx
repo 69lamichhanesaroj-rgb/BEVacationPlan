@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Balance, HolidayRequest, User } from "@/Types";
-import { getHolidays, getMyBalances, getMyRequests } from "@/api/FakeApi";
+import type { Absence, HolidayRequest, TransferRequest, User } from "@/Types";
+import { getAbsences, getHolidays, getMyRequests, getMyTransfers } from "@/api/FakeApi";
 import { TopBar } from "@/components/TopBar";
 import { EmployeeDashboard } from "@/pages/Employee/EmployeeDashboard";
 import { EmployeeCalendar } from "@/pages/Employee/EmployeeCalendar";
@@ -11,13 +11,15 @@ type Props = { me: User; onLogout: () => void };
 
 export function EmployeeMain({ me, onLogout }: Props) {
     const [tab, setTab] = useState("Dashboard");
-    const [balances, setBalances] = useState<Balance[]>([]);
     const [requests, setRequests] = useState<HolidayRequest[]>([]);
+    const [transfers, setTransfers] = useState<TransferRequest[]>([]);
+    const [absences, setAbsences] = useState<Absence[]>([]);
     const [holidays, setHolidays] = useState<string[]>([]);
 
     async function load() {
-        setBalances(await getMyBalances());
         setRequests(await getMyRequests());
+        setTransfers(await getMyTransfers());
+        setAbsences(await getAbsences());
         setHolidays(await getHolidays());
     }
 
@@ -28,9 +30,9 @@ export function EmployeeMain({ me, onLogout }: Props) {
     function renderTab() {
         switch (tab) {
             case "Dashboard":
-                return <EmployeeDashboard balances={balances} requests={requests} onSaved={load} />;
+                return <EmployeeDashboard requests={requests} transfers={transfers} onSaved={load} />;
             case "Calendar":
-                return <EmployeeCalendar requests={requests} balances={balances} holidays={holidays} onSaved={load} />;
+                return <EmployeeCalendar requests={requests} absences={absences} holidays={holidays} onSaved={load} />;
         }
     }
 

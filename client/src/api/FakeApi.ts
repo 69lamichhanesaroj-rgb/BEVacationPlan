@@ -2,6 +2,10 @@ import type {
     User,
     Balance,
     HolidayRequest,
+    RequestStatus,
+    Absence,
+    TransferRequest,
+    Account,
     ObstacleType,
     Employee,
     EmployeeInput,
@@ -10,6 +14,7 @@ import type {
     CalendarDay,
     WorkSchedule,
     WorkScheduleInput,
+    WorkDay,
     HistoryEntry,
 } from "@/Types";
 
@@ -116,11 +121,6 @@ function makeEmployee(user: User, weeks1_5Hours: number, week6Hours: number, obs
         obstacle,
         startDate: "2022-01-01",
         endDate: "",
-        fte: 100,
-        contractType: "salaried",
-        retirement: false,
-        leavingMarket: false,
-        death: false,
     };
 }
 
@@ -134,13 +134,19 @@ let nextEmployeeId = 7;
 
 let requests: HolidayRequest[] = [
     { id: 1, employeeId: 1, account: "weeks1_5", from: "2026-07-06", to: "2026-07-10", workdays: 5, hours: 37, status: "approved", comment: "" },
+    { id: 7, employeeId: 1, account: "weeks1_5", from: "2027-02-15", to: "2027-02-19", workdays: 5, hours: 37, status: "approved", comment: "" },
     { id: 2, employeeId: 1, account: "week6", from: "2026-08-03", to: "2026-08-04", workdays: 2, hours: 15, status: "pending", comment: "" },
     { id: 3, employeeId: 4, account: "weeks1_5", from: "2026-12-21", to: "2026-12-23", workdays: 3, hours: 22.5, status: "pending", comment: "" },
     { id: 4, employeeId: 5, account: "week6", from: "2027-04-01", to: "2027-04-02", workdays: 2, hours: 15, status: "approved", comment: "Approved" },
     { id: 5, employeeId: 6, account: "weeks1_5", from: "2027-06-14", to: "2027-06-25", workdays: 10, hours: 75, status: "pending", comment: "" },
     { id: 6, employeeId: 1, account: "weeks1_5", from: "2026-10-12", to: "2026-10-16", workdays: 5, hours: 37, status: "rejected", comment: "Too many staff away" },
 ];
-let nextRequestId = 7;
+let nextRequestId = 8;
+
+let transfers: TransferRequest[] = [
+    { id: 1, employeeId: 5, account: "weeks1_5", hours: 37, status: "pending", comment: "" },
+];
+let nextTransferId = 2;
 
 let parameters: Parameter[] = [
     { id: 1, key: "weeks1_5_days", name: "Weeks 1–5: days earned per month", value: "2.08", effectiveFrom: "2020-09-01" },
@@ -150,10 +156,8 @@ let parameters: Parameter[] = [
     { id: 5, key: "week6_enabled", name: "6th week enabled", value: "Yes", effectiveFrom: "2020-01-01" },
     { id: 6, key: "week6_hours", name: "Week 6: hours earned per month (full time)", value: "3.083", effectiveFrom: "2020-01-01" },
     { id: 7, key: "week6_period", name: "Week 6: earning / usage period", value: "1 Jan–31 Dec / 1 May–30 Apr", effectiveFrom: "2020-01-01" },
-    { id: 8, key: "work_schedule", name: "Work schedule (hours per weekday)", value: "Mon–Thu 7.5, Fri 7, Sat–Sun 0", effectiveFrom: "2020-01-01" },
     { id: 9, key: "request_unit", name: "Request unit", value: "Whole days", effectiveFrom: "2020-09-01" },
     { id: 13, key: "transfer_deadlines", name: "Transfer deadlines", value: "31 Dec (5th week), 30 Sep (week 6)", effectiveFrom: "2020-09-01" },
-    { id: 14, key: "calendar", name: "Calendar of public holidays and company days", value: "Danish public holidays + company days (24/31 Dec)", effectiveFrom: "2020-01-01" },
 ];
 let nextParameterId = 15;
 
@@ -174,38 +178,36 @@ function latestParameters(): Parameter[] {
 
 const presets: Preset[] = [];
 
+function standardWeek(): WorkDay[] {
+    return [
+        { from: "08:00", to: "15:30" },
+        { from: "08:00", to: "15:30" },
+        { from: "08:00", to: "15:30" },
+        { from: "08:00", to: "15:30" },
+        { from: "08:00", to: "15:00" },
+    ];
+}
+
 const schedules: WorkSchedule[] = employees.map((employee, index) => ({
     id: index + 1,
     employeeId: employee.user.id,
     effectiveFrom: "2026-01-01",
-    monday: 7.5,
-    tuesday: 7.5,
-    wednesday: 7.5,
-    thursday: 7.5,
-    friday: 7,
-    saturday: 0,
-    sunday: 0,
+    days: standardWeek(),
 }));
 let nextScheduleId = 5;
 
-function latestSchedules(): WorkSchedule[] {
-    const today = todayIso();
-    const result: WorkSchedule[] = [];
-    for (const schedule of schedules) {
-        if (schedule.effectiveFrom > today) continue;
-        const current = result.find((s) => s.employeeId === schedule.employeeId);
-        if (!current) {
-            result.push(schedule);
-        } else if (schedule.effectiveFrom >= current.effectiveFrom) {
-            result.splice(result.indexOf(current), 1, schedule);
-        }
-    }
-    return result;
-}
-
-export async function getMyBalances(): Promise<Balance[]> {
+// Balances on a given date. The fake API just adds the monthly accrual for every month until that date.
+export async function getMyBalances(date: string): Promise<Balance[]> {
     await wait();
-    return [...employees[0]!.balances];
+    const today = new Date(todayIso());
+    const target = new Date(date);
+    let months = (target.getFullYear() - today.getFullYear()) * 12 + target.getMonth() - today.getMonth();
+    if (months < 0) months = 0;
+
+    const now = employees[0]!.balances;
+    const weeks1_5 = now[0]!.remainingHours + months * 2.08 * 7.4;
+    const week6 = now[1]!.remainingHours + months * 3.083;
+    return makeBalances(Math.round(weeks1_5 * 100) / 100, Math.round(week6 * 100) / 100);
 }
 
 export async function getMyRequests(): Promise<HolidayRequest[]> {
@@ -221,6 +223,23 @@ export async function getEmployees(): Promise<Employee[]> {
 export async function getRequests(): Promise<HolidayRequest[]> {
     await wait();
     return [...requests];
+}
+
+export async function getAbsences(): Promise<Absence[]> {
+    await wait();
+    const result: Absence[] = [];
+    for (const request of requests) {
+        if (request.status === "rejected" || request.status === "cancelled") continue;
+        const employee = employees.find((e) => e.user.id === request.employeeId);
+        result.push({
+            requestId: request.id,
+            employeeName: employee ? employee.user.username : "Unknown",
+            from: request.from,
+            to: request.to,
+            status: request.status,
+        });
+    }
+    return result;
 }
 
 export async function getHolidays(): Promise<string[]> {
@@ -271,9 +290,10 @@ export async function updateCalendarDay(id: number, date: string, name: string):
     addHistory(`Calendar day "${oldName}" changed to "${name}" (${date}).`);
 }
 
+// All schedules, oldest first, so the full history is kept.
 export async function getSchedules(): Promise<WorkSchedule[]> {
     await wait();
-    return latestSchedules();
+    return [...schedules].sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));
 }
 
 export async function createSchedule(input: WorkScheduleInput): Promise<void> {
@@ -288,22 +308,17 @@ export async function getHistory(): Promise<HistoryEntry[]> {
     return [...history].reverse();
 }
 
-export async function createEmployee(input: EmployeeInput): Promise<void> {
+export async function createEmployee(input: EmployeeInput, days: WorkDay[]): Promise<void> {
     await wait();
     const id = nextEmployeeId++;
-    const user: User = { id, email: `employee${id}@ex.dk`, username: input.name, role: "employee" };
     employees.push({
-        user,
+        user: { id, email: input.email, username: input.name, role: "employee" },
         balances: makeBalances(0, 0),
         obstacle: "",
         startDate: input.startDate,
         endDate: input.endDate,
-        fte: input.fte,
-        contractType: input.contractType,
-        retirement: input.retirement,
-        leavingMarket: input.leavingMarket,
-        death: input.death,
     });
+    schedules.push({ id: nextScheduleId++, employeeId: id, effectiveFrom: input.startDate, days });
     addHistory(`Employee "${input.name}" created.`);
 }
 
@@ -312,13 +327,9 @@ export async function updateEmployee(id: number, input: EmployeeInput): Promise<
     const employee = employees.find((e) => e.user.id === id);
     if (!employee) return;
     employee.user.username = input.name;
+    employee.user.email = input.email;
     employee.startDate = input.startDate;
     employee.endDate = input.endDate;
-    employee.fte = input.fte;
-    employee.contractType = input.contractType;
-    employee.retirement = input.retirement;
-    employee.leavingMarket = input.leavingMarket;
-    employee.death = input.death;
     addHistory(`Employee "${input.name}" updated.`);
 }
 
@@ -331,7 +342,26 @@ export async function createRequest(account: HolidayRequest["account"], from: st
     return r;
 }
 
-export async function updateRequest(id: number, status: "approved" | "rejected", comment: string): Promise<void> {
+// A pending request has not been approved yet, so the employee can withdraw it directly.
+export async function withdrawRequest(id: number): Promise<void> {
+    await wait();
+    const request = requests.find((r) => r.id === id);
+    if (request && request.status === "pending") {
+        request.status = "cancelled";
+        addHistory(`${currentUser.username} withdrew request ${id}.`);
+    }
+}
+
+export async function requestCancellation(id: number): Promise<void> {
+    await wait();
+    const request = requests.find((r) => r.id === id);
+    if (request) {
+        request.status = "cancelling";
+        addHistory(`${currentUser.username} asked to cancel request ${id}.`);
+    }
+}
+
+export async function updateRequest(id: number, status: RequestStatus, comment: string): Promise<void> {
     await wait();
     const request = requests.find((r) => r.id === id);
     if (request) {
@@ -347,4 +377,30 @@ export async function reportObstacle(requestId: number, _type: ObstacleType, _fr
     if (!r) throw new Error("Request not found");
     r.comment = "Obstacle reported";
     addHistory(`Obstacle reported for request ${requestId}.`);
+}
+
+export async function getMyTransfers(): Promise<TransferRequest[]> {
+    await wait();
+    return transfers.filter((t) => t.employeeId === currentUser.id);
+}
+
+export async function getTransfers(): Promise<TransferRequest[]> {
+    await wait();
+    return [...transfers];
+}
+
+export async function createTransfer(account: Account, hours: number): Promise<void> {
+    await wait();
+    transfers.push({ id: nextTransferId++, employeeId: currentUser.id, account, hours, status: "pending", comment: "" });
+    addHistory(`${currentUser.username} asked to transfer ${hours}h to the next period.`);
+}
+
+export async function updateTransfer(id: number, status: "approved" | "rejected", comment: string): Promise<void> {
+    await wait();
+    const transfer = transfers.find((t) => t.id === id);
+    if (transfer) {
+        transfer.status = status;
+        transfer.comment = comment;
+        addHistory(`Transfer request ${id} ${status}.`);
+    }
 }

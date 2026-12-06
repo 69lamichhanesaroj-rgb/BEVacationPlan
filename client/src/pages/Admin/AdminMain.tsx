@@ -19,10 +19,12 @@ import {
 import { TopBar } from "@/components/TopBar";
 import { AdminParameters } from "@/pages/Admin/AdminParameters";
 import { AdminPresets } from "@/pages/Admin/AdminPresets";
-import { AdminCalendarSchedules } from "@/pages/Admin/AdminCalendarSchedules";
+import { AdminCalendar } from "@/pages/Admin/AdminCalendar";
+import { AdminSchedules } from "@/pages/Admin/AdminSchedules";
 import { AdminEmployees } from "@/pages/Admin/AdminEmployees";
+import { AdminLog } from "@/pages/Admin/AdminLog";
 
-const tabs = ["Parameters", "Presets", "Calendar & Schedules", "Employees"];
+const tabs = ["Parameters", "Presets", "Calendar", "Schedules", "Employees", "Log"];
 
 type Props = { me: User; onLogout: () => void };
 
@@ -60,13 +62,17 @@ export function AdminMain({ me, onLogout }: Props) {
     function renderTab() {
         switch (tab) {
             case "Parameters":
-                return <AdminParameters parameters={parameters} history={history} onSaved={load} />;
+                return <AdminParameters parameters={parameters} onSaved={load} />;
             case "Presets":
                 return <AdminPresets presets={presets} onSaved={load} />;
-            case "Calendar & Schedules":
-                return <AdminCalendarSchedules employees={employees} calendarDays={calendarDays} schedules={schedules} onSaved={load} />;
+            case "Calendar":
+                return <AdminCalendar calendarDays={calendarDays} onSaved={load} />;
+            case "Schedules":
+                return <AdminSchedules employees={employees} schedules={schedules} onSaved={load} />;
             case "Employees":
                 return <AdminEmployees employees={employees} onSaved={load} />;
+            case "Log":
+                return <AdminLog history={history} />;
         }
     }
 

@@ -7,8 +7,6 @@ export function accountName(account: Account): string {
     return account === "weeks1_5" ? "Weeks 1–5" : "Week 6";
 }
 
-export type ContractType = "salaried" | "student-intern";
-
 export interface Balance {
     account: Account;
     remainingHours: number;
@@ -17,6 +15,9 @@ export interface Balance {
     description: string;
 }
 
+// "cancelling" = the employee asked to cancel an approved holiday, waiting for the accountant.
+export type RequestStatus = "pending" | "approved" | "rejected" | "cancelling" | "cancelled";
+
 export interface HolidayRequest {
     id: number;
     employeeId: number;
@@ -24,6 +25,24 @@ export interface HolidayRequest {
     from: string;
     to: string;
     workdays: number;
+    hours: number;
+    status: RequestStatus;
+    comment: string;
+}
+
+// A holiday shown in the shared calendar, so everyone can see who is away.
+export interface Absence {
+    requestId: number;
+    employeeName: string;
+    from: string;
+    to: string;
+    status: RequestStatus;
+}
+
+export interface TransferRequest {
+    id: number;
+    employeeId: number;
+    account: Account;
     hours: number;
     status: "pending" | "approved" | "rejected";
     comment: string;
@@ -35,22 +54,13 @@ export interface Employee {
     obstacle: string;
     startDate: string;
     endDate: string;
-    fte: number;
-    contractType: ContractType;
-    retirement: boolean;
-    leavingMarket: boolean;
-    death: boolean;
 }
 
 export interface EmployeeInput {
     name: string;
+    email: string;
     startDate: string;
     endDate: string;
-    fte: number;
-    contractType: ContractType;
-    retirement: boolean;
-    leavingMarket: boolean;
-    death: boolean;
 }
 
 export interface Parameter {
@@ -73,29 +83,28 @@ export interface CalendarDay {
     name: string;
 }
 
+// Working hours for one weekday, e.g. from "08:00" to "15:30". Empty strings mean a day off.
+export interface WorkDay {
+    from: string;
+    to: string;
+}
+
+export function workDayText(day: WorkDay | undefined): string {
+    if (!day || day.from === "" || day.to === "") return "Off";
+    return `${day.from}–${day.to}`;
+}
+
 export interface WorkSchedule {
     id: number;
     employeeId: number;
     effectiveFrom: string;
-    monday: number;
-    tuesday: number;
-    wednesday: number;
-    thursday: number;
-    friday: number;
-    saturday: number;
-    sunday: number;
+    days: WorkDay[]; // Monday to Friday
 }
 
 export interface WorkScheduleInput {
     employeeId: number;
     effectiveFrom: string;
-    monday: number;
-    tuesday: number;
-    wednesday: number;
-    thursday: number;
-    friday: number;
-    saturday: number;
-    sunday: number;
+    days: WorkDay[];
 }
 
 export interface HistoryEntry {

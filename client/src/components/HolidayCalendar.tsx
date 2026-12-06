@@ -5,6 +5,7 @@ import type { HolidayRequest } from "@/Types";
 type Props = {
     requests: HolidayRequest[];
     holidays: string[];
+    selectedDay: string | null;
     onDayClick: (date: string) => void;
     hint?: string;
 };
@@ -34,7 +35,7 @@ function CalendarDay({ day: _day, children, modifiers, ...props }: DayButtonProp
 
 const THIS_YEAR = new Date().getFullYear();
 
-export function HolidayCalendar({ requests, holidays, onDayClick, hint }: Props) {
+export function HolidayCalendar({ requests, holidays, selectedDay, onDayClick, hint }: Props) {
     const [month, setMonth] = useState(() => startOfMonth(new Date()));
 
     function covers(date: Date, status: HolidayRequest["status"]): boolean {
@@ -64,15 +65,17 @@ export function HolidayCalendar({ requests, holidays, onDayClick, hint }: Props)
                 showOutsideDays={false}
                 modifiers={{
                     holiday: (date: Date) => holidays.includes(toIso(date)),
-                    approved: (date: Date) => covers(date, "approved"),
+                    approved: (date: Date) => covers(date, "approved") || covers(date, "cancelling"),
                     pending: (date: Date) => covers(date, "pending"),
                     weekend: { dayOfWeek: [0, 6] },
+                    selected: (date: Date) => toIso(date) === selectedDay,
                 }}
                 modifiersClassNames={{
                     holiday: "cal-holiday",
                     approved: "cal-approved",
                     pending: "cal-pending",
                     weekend: "cal-weekend",
+                    selected: "cal-selected",
                 }}
                 components={{ DayButton: CalendarDay }}
                 onDayClick={(date: Date) => onDayClick(toIso(date))}
