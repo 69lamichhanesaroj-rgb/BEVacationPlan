@@ -18,7 +18,7 @@ export function ObstacleModal({ request, onClose, onSaved }: Props) {
             onSaved();
             onClose();
         } catch (e) {
-            setError(errorMessage(e));
+            setError(await errorMessage(e));
         }
     }
 

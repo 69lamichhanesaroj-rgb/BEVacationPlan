@@ -20,7 +20,7 @@ export function RequestsTable({ requests, onSaved }: Props) {
             await requestCancellation(request.id);
             onSaved();
         } catch (e) {
-            alert(errorMessage(e));
+            alert(await errorMessage(e));
         }
     }
 

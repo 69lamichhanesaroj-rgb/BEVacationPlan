@@ -17,7 +17,7 @@ export function ScheduleModal({ employee, history, onClose, onSaved }: Props) {
             setError("An effective date is required.");
             return;
         }
-        await createSchedule({ employeeId: employee.user.id, effectiveFrom, days });
+        await createSchedule({ employeeId: employee.id, effectiveFrom, days });
         onSaved();
         onClose();
     }
@@ -25,7 +25,7 @@ export function ScheduleModal({ employee, history, onClose, onSaved }: Props) {
     return (
         <div className="modal">
             <div className="modal-box wide">
-                <h3>Work schedule — {employee.user.username}</h3>
+                <h3>Work schedule — {employee.name}</h3>
 
                 <div className="table-wrap">
                     <table className="table">

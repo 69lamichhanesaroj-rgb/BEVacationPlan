@@ -13,8 +13,7 @@ type Props = {
 export function ReviewRequestModal({ request, employee, onClose, onSaved }: Props) {
     const [comment, setComment] = useState(request.comment ?? "");
     const [error, setError] = useState<string | null>(null);
-
-    // "Cancelling" means the employee wants to cancel a holiday that was already approved.
+    
     const isCancellation = request.status === "Cancelling";
     const balance = employee.balances.find((b) => b.account === request.account);
     const availableHours = balance ? balance.availableHours : 0;
@@ -37,7 +36,7 @@ export function ReviewRequestModal({ request, employee, onClose, onSaved }: Prop
             onSaved();
             onClose();
         } catch (e) {
-            setError(errorMessage(e));
+            setError(await errorMessage(e));
         }
     }
 

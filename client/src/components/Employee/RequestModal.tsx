@@ -20,7 +20,7 @@ export function RequestModal({ day, onClose, onSaved }: Props) {
         try {
             setPreview(await api.holidayRequestPreview({ account, startDate: from, endDate: to }));
         } catch (e) {
-            setError(errorMessage(e));
+            setError(await errorMessage(e));
         }
     }
 
@@ -34,7 +34,7 @@ export function RequestModal({ day, onClose, onSaved }: Props) {
             onSaved();
             onClose();
         } catch (e) {
-            setError(errorMessage(e));
+            setError(await errorMessage(e));
         }
     }
 

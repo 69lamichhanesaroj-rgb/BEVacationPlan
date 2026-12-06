@@ -31,7 +31,7 @@ export function EmployeeMain({ me, onLogout }: Props) {
 
     return (
         <main>
-            <TopBar username={me.username} basePath="/employee" tabs={tabs} onLogout={onLogout} />
+            <TopBar username={me.email} basePath="/employee" tabs={tabs} onLogout={onLogout} />
             <Routes>
                 <Route path="dashboard" element={<EmployeeDashboard requests={requests} transfers={transfers} onSaved={load} />} />
                 <Route path="calendar" element={<EmployeeCalendar requests={requests} absences={absences} holidays={holidays} onSaved={load} />} />

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { Employee, EmployeeInput, WorkDay } from "@/Types";
-import { createEmployee, updateEmployee } from "@/api/FakeApi";
+import type { WorkDay } from "@/Types";
+import { api, errorMessage } from "@/api/client";
 import { ScheduleFields } from "@/components/Admin/ScheduleFields";
 
-type Props = { employee: Employee | null; onClose: () => void; onSaved: () => void };
+type Props = { onClose: () => void; onSaved: () => void };
 
 const defaultWeek: WorkDay[] = [
     { from: "08:00", to: "15:30" },
@@ -13,35 +13,39 @@ const defaultWeek: WorkDay[] = [
     { from: "08:00", to: "15:00" },
 ];
 
-export function EmployeeModal({ employee, onClose, onSaved }: Props) {
-    const [name, setName] = useState(employee ? employee.user.username : "");
-    const [email, setEmail] = useState(employee ? employee.user.email : "");
-    const [startDate, setStartDate] = useState(employee ? employee.startDate : "");
-    const [endDate, setEndDate] = useState(employee ? employee.endDate : "");
+export function EmployeeModal({ onClose, onSaved }: Props) {
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [hireDate, setHireDate] = useState("");
     const [days, setDays] = useState<WorkDay[]>(defaultWeek);
     const [error, setError] = useState<string | null>(null);
 
     async function save() {
-        if (name.trim() === "" || email.trim() === "" || startDate === "") {
-            setError("Name, email and start date are required.");
+        if (name.trim() === "" || email.trim() === "" || password === "" || hireDate === "") {
+            setError("Name, email, password and start date are required.");
             return;
         }
+        
+        const workDays = days.map((day, index) => ({
+            weekday: index + 1,
+            from: day.from === "" ? null : day.from,
+            to: day.to === "" ? null : day.to,
+        }));
 
-        const input: EmployeeInput = { name, email, startDate, endDate };
-
-        if (employee) {
-            await updateEmployee(employee.user.id, input);
-        } else {
-            await createEmployee(input, days);
+        try {
+            await api.employeeCreateEmployee({ fullName: name, email, password, hireDate, days: workDays });
+            onSaved();
+            onClose();
+        } catch (e) {
+            setError(await errorMessage(e));
         }
-        onSaved();
-        onClose();
     }
 
     return (
         <div className="modal">
             <div className="modal-box wide">
-                <h3>{employee ? "Edit employee" : "Add employee"}</h3>
+                <h3>Add employee</h3>
 
                 <div className="form-grid">
                     <label>
@@ -53,23 +57,18 @@ export function EmployeeModal({ employee, onClose, onSaved }: Props) {
                         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
                     </label>
                     <label>
-                        Start date
-                        <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                        Password
+                        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                     </label>
                     <label>
-                        End date
-                        <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                        Start date
+                        <input type="date" value={hireDate} onChange={(e) => setHireDate(e.target.value)} />
                     </label>
                 </div>
 
-                {!employee && (
-                    <>
-                        <p>Work schedule from the start date. Leave a day empty for a day off.</p>
-                        <ScheduleFields days={days} onChange={setDays} />
-                    </>
-                )}
+                <p>Work schedule from the start date. Leave a day empty for a day off.</p>
+                <ScheduleFields days={days} onChange={setDays} />
 
-                <p>An end date stops accrual.</p>
                 {error && <p className="error">{error}</p>}
 
                 <div className="modal-actions">

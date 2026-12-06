@@ -734,6 +734,10 @@ button {
   font: inherit;
 }
 
+.year-input {
+  width: 100px;
+}
+
 .holiday-calendar .cal-selected .rdp-day_button,
 .holiday-calendar .cal-selected .rdp-day_button:hover {
   background: var(--accent);

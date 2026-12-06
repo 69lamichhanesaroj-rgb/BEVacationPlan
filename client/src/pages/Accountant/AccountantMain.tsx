@@ -19,7 +19,6 @@ export function AccountantMain({ me, onLogout }: Props) {
     const [holidays, setHolidays] = useState<string[]>([]);
 
     async function load() {
-        // The employee list has no balances, so we ask for each employee's balance today
         const list: EmployeeWithBalances[] = [];
         for (const employee of await api.employeeGetEmployees()) {
             const balance = await api.ledgerEmployeeBalance(employee.id);
@@ -39,7 +38,7 @@ export function AccountantMain({ me, onLogout }: Props) {
 
     return (
         <main>
-            <TopBar username={me.username} basePath="/accountant" tabs={tabs} onLogout={onLogout} />
+            <TopBar username={me.email} basePath="/accountant" tabs={tabs} onLogout={onLogout} />
             <Routes>
                 <Route path="employees" element={<AccountantEmployees employees={employees} requests={requests} />} />
                 <Route path="requests" element={<AccountantRequests employees={employees} requests={requests} transfers={transfers} onSaved={load} />} />

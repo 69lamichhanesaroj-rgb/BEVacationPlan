@@ -1,12 +1,12 @@
 import { useState } from "react";
-import type { Parameter } from "@/Types";
-import { saveParameter } from "@/api/FakeApi";
+import { firstOfNextMonth, type Parameter } from "@/Types";
+import { api, errorMessage } from "@/api/client";
 
 type Props = { parameter: Parameter; onClose: () => void; onSaved: () => void };
 
 export function ParameterModal({ parameter, onClose, onSaved }: Props) {
     const [value, setValue] = useState(parameter.value);
-    const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().slice(0, 10));
+    const [effectiveFrom, setEffectiveFrom] = useState(firstOfNextMonth());
     const [error, setError] = useState<string | null>(null);
 
     async function save() {
@@ -14,16 +14,20 @@ export function ParameterModal({ parameter, onClose, onSaved }: Props) {
             setError("Enter a value and an effective date.");
             return;
         }
-        await saveParameter(parameter.key, value, effectiveFrom);
-        onSaved();
-        onClose();
+        try {
+            await api.holidayRuleAddRule({ key: parameter.key, value, effectiveFrom });
+            onSaved();
+            onClose();
+        } catch (e) {
+            setError(await errorMessage(e));
+        }
     }
 
     return (
         <div className="modal">
             <div className="modal-box">
                 <h3>Edit parameter</h3>
-                <p>{parameter.name}</p>
+                <p>{parameter.key}</p>
                 <p>Current value: {parameter.value}</p>
 
                 <label>

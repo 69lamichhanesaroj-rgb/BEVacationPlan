@@ -47,7 +47,18 @@ export const api = new Api({
     customFetch: fetchWithToken as typeof fetch,
 }).api;
 
-// The backend sends errors as { message: "..." }, the generated client throws them with the body in "error"
-export function errorMessage(e: any): string {
-    return e?.error?.message ?? e?.message ?? "Something went wrong, please try again.";
+// The backend sends errors as { message: "..." }.
+// For typed endpoints the generated client has already read it into "error",
+// for the others we read the response body ourselves.
+export async function errorMessage(e: any): Promise<string> {
+    if (e?.error?.message) return e.error.message;
+    if (e instanceof Response) {
+        try {
+            const body = await e.json();
+            if (body?.message) return body.message;
+        } catch {
+            // the body was empty or not JSON
+        }
+    }
+    return e?.message ?? "Something went wrong, please try again.";
 }

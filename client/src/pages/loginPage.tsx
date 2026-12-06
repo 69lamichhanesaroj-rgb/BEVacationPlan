@@ -18,7 +18,7 @@ export function LoginPage({ onLogin }: Props) {
 
         try {
             const response = await api.authLogin({ email, password });
-            const user: User = { id: response.id, email: response.email, username: response.email, role: toRole(response.role) };
+            const user: User = { id: response.id, email: response.email, role: toRole(response.role) };
             saveLogin(response.token, user);
             onLogin(user);
         } catch {
