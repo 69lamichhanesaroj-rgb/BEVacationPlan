@@ -46,7 +46,7 @@ export function RequestsTable({ requests, onSaved }: Props) {
                             </td>
                             <td>{accountName(r.account)}</td>
                             <td>{r.hours.toFixed(2)}</td>
-                            <td className="capitalize">{r.status}</td>
+                            <td>{r.status}</td>
                             <td>{r.comment}</td>
                             <td>
                                 {r.status === "Pending" && (

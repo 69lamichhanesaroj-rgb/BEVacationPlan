@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
-import type { Absence, HolidayRequest, TransferRequest, User } from "@/Types";
+import type { HolidayRequest, TransferRequest, User } from "@/Types";
 import { getAbsences, getMyTransfers } from "@/api/FakeApi";
 import { api } from "@/api/client";
 import { TopBar } from "@/components/TopBar";
@@ -14,7 +14,7 @@ type Props = { me: User; onLogout: () => void };
 export function EmployeeMain({ me, onLogout }: Props) {
     const [requests, setRequests] = useState<HolidayRequest[]>([]);
     const [transfers, setTransfers] = useState<TransferRequest[]>([]);
-    const [absences, setAbsences] = useState<Absence[]>([]);
+    const [absences, setAbsences] = useState<HolidayRequest[]>([]);
     const [holidays, setHolidays] = useState<string[]>([]);
 
     async function load() {
@@ -31,7 +31,7 @@ export function EmployeeMain({ me, onLogout }: Props) {
 
     return (
         <main>
-            <TopBar username={me.email} basePath="/employee" tabs={tabs} onLogout={onLogout} />
+            <TopBar email={me.email} basePath="/employee" tabs={tabs} onLogout={onLogout} />
             <Routes>
                 <Route path="dashboard" element={<EmployeeDashboard requests={requests} transfers={transfers} onSaved={load} />} />
                 <Route path="calendar" element={<EmployeeCalendar requests={requests} absences={absences} holidays={holidays} onSaved={load} />} />

@@ -1,5 +1,4 @@
 import type {
-    Absence,
     Account,
     Employee,
     HistoryEntry,
@@ -76,7 +75,7 @@ const schedules: WorkSchedule[] = employees.map((employee, index) => ({
 }));
 let nextScheduleId = 5;
 
-export async function getAbsences(): Promise<Absence[]> {
+export async function getAbsences(): Promise<HolidayRequest[]> {
     await wait();
     return requests.filter((r) => r.status === "Pending" || r.status === "Approved" || r.status === "Cancelling");
 }

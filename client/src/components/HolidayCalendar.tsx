@@ -22,8 +22,9 @@ function startOfMonth(date: Date): Date {
     return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
-function CalendarDay({ day: _day, children, modifiers, ...props }: DayButtonProps) {
-    const marker = modifiers.approved ? "Approved" : modifiers.pending ? "Pending" : null;
+// One day in the calendar, with a coloured dot for approved or pending holiday
+function DayButton({ day: _day, children, modifiers, ...props }: DayButtonProps) {
+    const marker = modifiers.approved ? "approved" : modifiers.pending ? "pending" : null;
 
     return (
         <button {...props}>
@@ -77,7 +78,7 @@ export function HolidayCalendar({ requests, holidays, selectedDay, onDayClick, h
                     weekend: "cal-weekend",
                     selected: "cal-selected",
                 }}
-                components={{ DayButton: CalendarDay }}
+                components={{ DayButton }}
                 onDayClick={(date: Date) => onDayClick(toIso(date))}
                 footer={
                     <div className="legend">

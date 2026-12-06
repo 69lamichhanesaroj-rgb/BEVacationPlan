@@ -48,7 +48,7 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                             <td>{accountName(request.account)}</td>
                             <td>{request.startDate}–{request.endDate}</td>
                             <td>{request.hours.toFixed(2)}</td>
-                            <td className="capitalize">{request.status}</td>
+                            <td>{request.status}</td>
                             <td>{request.comment}</td>
                             <td>
                                 {needsReview(request) && (
@@ -84,7 +84,7 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                             <td>{transfer.employeeName}</td>
                             <td>{accountName(transfer.account)}</td>
                             <td>{transfer.hours.toFixed(2)}</td>
-                            <td className="capitalize">{transfer.status}</td>
+                            <td>{transfer.status}</td>
                             <td>{transfer.comment}</td>
                             <td>
                                 {transfer.status === "Pending" && (

@@ -17,9 +17,6 @@ export type HolidayRequest = HolidayRequestDto;
 // An employee with their balance today, shown on the accountant pages
 export type EmployeeWithBalances = EmployeeDto & { balances: BalanceLineDto[] };
 
-// A holiday shown in the shared calendar, so everyone can see who is away.
-export type Absence = HolidayRequest;
-
 export interface TransferRequest {
     id: number;
     employeeId: number;

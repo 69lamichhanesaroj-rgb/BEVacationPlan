@@ -38,7 +38,7 @@ export function AccountantMain({ me, onLogout }: Props) {
 
     return (
         <main>
-            <TopBar username={me.email} basePath="/accountant" tabs={tabs} onLogout={onLogout} />
+            <TopBar email={me.email} basePath="/accountant" tabs={tabs} onLogout={onLogout} />
             <Routes>
                 <Route path="employees" element={<AccountantEmployees employees={employees} requests={requests} />} />
                 <Route path="requests" element={<AccountantRequests employees={employees} requests={requests} transfers={transfers} onSaved={load} />} />

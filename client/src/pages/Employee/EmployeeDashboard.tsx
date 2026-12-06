@@ -61,7 +61,7 @@ export function EmployeeDashboard({ requests, transfers, onSaved }: Props) {
                         <tr key={t.id}>
                             <td>{accountName(t.account)}</td>
                             <td>{t.hours.toFixed(2)}</td>
-                            <td className="capitalize">{t.status}</td>
+                            <td>{t.status}</td>
                             <td>{t.comment}</td>
                         </tr>
                     ))}

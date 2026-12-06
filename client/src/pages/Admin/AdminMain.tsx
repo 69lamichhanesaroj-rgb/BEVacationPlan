@@ -42,7 +42,7 @@ export function AdminMain({ me, onLogout }: Props) {
 
     return (
         <main>
-            <TopBar username={me.email} basePath="/admin" tabs={tabs} onLogout={onLogout} />
+            <TopBar email={me.email} basePath="/admin" tabs={tabs} onLogout={onLogout} />
             <Routes>
                 <Route path="parameters" element={<AdminParameters parameters={parameters} onSaved={load} />} />
                 <Route path="presets" element={<AdminPresets presets={presets} onSaved={load} />} />

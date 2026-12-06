@@ -52,7 +52,6 @@ export function ReviewRequestModal({ request, employee, onClose, onSaved }: Prop
                 ) : (
                     <ul className="check-list">
                         <li>Balance: {request.hours.toFixed(2)}h needed, {availableHours.toFixed(2)}h available (up to 1 week of holiday debt is allowed)</li>
-                        <li>Weekends and holidays are not counted in the workdays</li>
                         <li>
                             {request.account === "Week6"
                                 ? "Week 6: approve at employee request unless work makes it impossible"
