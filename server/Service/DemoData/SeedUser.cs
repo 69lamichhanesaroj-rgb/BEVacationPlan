@@ -28,9 +28,43 @@ public class SeedUser(AppDataConnection db, HashingPassword hp)
         });
     }
 
+    // An employee also needs a profile and a work schedule, not only a login
+    private void CreateEmployeeProfile(string email, string fullName)
+    {
+        var user = db.Users.Single(u => u.Email == email);
+        if (db.Employees.Any(e => e.UserId == user.Id))
+        {
+            return;
+        }
+
+        var hireDate = new DateOnly(2025, 1, 6); // a Monday, because a schedule must start on a Monday
+
+        var employeeId = db.InsertWithInt32Identity(new Employee
+        {
+            UserId = user.Id,
+            FullName = fullName,
+            HireDate = hireDate
+        });
+
+        // Mon-Thu 08:00-15:30 (7.5h), Fri 08:00-15:00 (7h), times in minutes
+        for (var weekday = 1; weekday <= 5; weekday++)
+        {
+            db.Insert(new WorkScheduleDay
+            {
+                EmployeeId = employeeId,
+                ValidFrom = hireDate,
+                Weekday = weekday,
+                StartMinutes = 480,
+                EndMinutes = weekday == 5 ? 900 : 930
+            });
+        }
+    }
+
     public void SeedUsers()
     {
         Create("owner@businessesbjerg.com", RoleNames.SystemOwner, "owner123");
-        Create("accountant@businessesbjerg.com", RoleNames.Accountant, "accountant123"); 
+        Create("accountant@businessesbjerg.com", RoleNames.Accountant, "accountant123");
+        Create("employee@businessesbjerg.com", RoleNames.Employee, "employee123");
+        CreateEmployeeProfile("employee@businessesbjerg.com", "Demo Employee");
     }
 }

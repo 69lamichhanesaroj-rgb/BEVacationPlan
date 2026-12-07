@@ -2,6 +2,7 @@
 namespace Infra.Entities;
 
 //Rows are only inserted and never updated or deleted, so we don't need to track the actorUserId or timestamps.
+[Table(Name = "LedgerEntries")]
 public class LedgerEntry
 {
     [PrimaryKey, Identity]
