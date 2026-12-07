@@ -1,12 +1,11 @@
 import { useState } from "react";
-import type { CalendarDay } from "@/Types";
-import { createCalendarDay, updateCalendarDay } from "@/api/FakeApi";
+import { api, errorMessage } from "@/api/client";
 
-type Props = { day: CalendarDay | null; onClose: () => void; onSaved: () => void };
+type Props = { onClose: () => void; onSaved: () => void };
 
-export function CalendarDayModal({ day, onClose, onSaved }: Props) {
-    const [date, setDate] = useState(day ? day.date : "");
-    const [name, setName] = useState(day ? day.name : "");
+export function CalendarDayModal({ onClose, onSaved }: Props) {
+    const [date, setDate] = useState("");
+    const [name, setName] = useState("");
     const [error, setError] = useState<string | null>(null);
 
     async function save() {
@@ -14,19 +13,19 @@ export function CalendarDayModal({ day, onClose, onSaved }: Props) {
             setError("Enter a date and a name.");
             return;
         }
-        if (day) {
-            await updateCalendarDay(day.id, date, name);
-        } else {
-            await createCalendarDay(date, name);
+        try {
+            await api.nonWorkingDayAddCompanyDay({ date, name });
+            onSaved();
+            onClose();
+        } catch (e) {
+            setError(await errorMessage(e));
         }
-        onSaved();
-        onClose();
     }
 
     return (
         <div className="modal">
             <div className="modal-box">
-                <h3>{day ? "Edit calendar day" : "Add calendar day"}</h3>
+                <h3>Add company day</h3>
 
                 <label>
                     Date
@@ -36,7 +35,7 @@ export function CalendarDayModal({ day, onClose, onSaved }: Props) {
                     Name
                     <input value={name} onChange={(e) => setName(e.target.value)} />
                 </label>
-                <p>Public holidays and company days cost 0 hours in holiday requests.</p>
+                <p>Company days cost 0 hours in holiday requests.</p>
                 {error && <p className="error">{error}</p>}
 
                 <div className="modal-actions">

@@ -1,16 +1,11 @@
-import type { Balance, Employee, HolidayRequest } from "@/Types";
+import type { BalanceLineDto } from "@/api/Api";
+import type { EmployeeWithBalances, HolidayRequest } from "@/Types";
 
-type Props = { employees: Employee[]; requests: HolidayRequest[] };
+type Props = { employees: EmployeeWithBalances[]; requests: HolidayRequest[] };
 
-function balanceText(balance: Balance | undefined) {
+function balanceText(balance: BalanceLineDto | undefined) {
     if (!balance) return "—";
-    return (
-        <>
-            {balance.remainingHours.toFixed(2)}h ({balance.remainingDays}d)
-            <br />
-            <span className="hint">expires {balance.expiry}</span>
-        </>
-    );
+    return `${balance.availableHours.toFixed(2)}h`;
 }
 
 export function AccountantEmployees({ employees, requests }: Props) {
@@ -20,25 +15,25 @@ export function AccountantEmployees({ employees, requests }: Props) {
                 <thead>
                 <tr>
                     <th>Employee</th>
-                    <th>Weeks 1–5 left</th>
-                    <th>Week 6 left</th>
+                    <th>Email</th>
+                    <th>Weeks 1–5 available</th>
+                    <th>Week 6 available</th>
                     <th>Pending</th>
-                    <th>Obstacle</th>
                 </tr>
                 </thead>
                 <tbody>
                 {employees.map((employee) => {
-                    const weeks1_5 = employee.balances.find((b) => b.account === "weeks1_5");
-                    const week6 = employee.balances.find((b) => b.account === "week6");
-                    const pending = requests.filter((r) => r.employeeId === employee.user.id && r.status === "pending");
+                    const weeks1_5 = employee.balances.find((b) => b.account === "Week15");
+                    const week6 = employee.balances.find((b) => b.account === "Week6");
+                    const pending = requests.filter((r) => r.employeeId === employee.id && r.status === "Pending");
 
                     return (
-                        <tr key={employee.user.id}>
-                            <td>{employee.user.username}</td>
+                        <tr key={employee.id}>
+                            <td>{employee.fullName}</td>
+                            <td>{employee.email}</td>
                             <td>{balanceText(weeks1_5)}</td>
                             <td>{balanceText(week6)}</td>
                             <td>{pending.length > 0 ? pending.length : "—"}</td>
-                            <td>{employee.obstacle || "—"}</td>
                         </tr>
                     );
                 })}

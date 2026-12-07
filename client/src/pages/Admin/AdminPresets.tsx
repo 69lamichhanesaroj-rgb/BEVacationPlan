@@ -1,12 +1,21 @@
-import type { Preset } from "@/Types";
-import { applyPreset } from "@/api/FakeApi";
+import { useState } from "react";
+import { firstOfNextMonth } from "@/Types";
+import { api, errorMessage } from "@/api/client";
 
-type Props = { presets: Preset[]; onSaved: () => void };
+type Props = { presets: string[]; onSaved: () => void };
 
 export function AdminPresets({ presets, onSaved }: Props) {
-    async function usePreset(id: number) {
-        await applyPreset(id);
-        onSaved();
+    const [effectiveFrom, setEffectiveFrom] = useState(firstOfNextMonth());
+    const [message, setMessage] = useState<string | null>(null);
+
+    async function usePreset(presetName: string) {
+        try {
+            await api.holidayRuleApplyPreset({ presetName, effectiveFrom });
+            setMessage(`"${presetName}" applies from ${effectiveFrom}.`);
+            onSaved();
+        } catch (e) {
+            setMessage(await errorMessage(e));
+        }
     }
 
     return (
@@ -14,9 +23,11 @@ export function AdminPresets({ presets, onSaved }: Props) {
             <div className="section-head">
                 <div>
                     <h3>Rule presets</h3>
-                    <p className="hint">Selecting a preset fills the parameters. Changing a value afterwards makes it a custom rule set.</p>
+                    <p className="hint">Using a preset adds its rules as new versions from the chosen date.</p>
                 </div>
+                <input className="date-input" type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
             </div>
+            {message && <p className="hint">{message}</p>}
 
             <div className="cards">
                 {presets.length === 0 ? (
@@ -26,10 +37,9 @@ export function AdminPresets({ presets, onSaved }: Props) {
                     </section>
                 ) : (
                     presets.map((preset) => (
-                        <section className="card" key={preset.id}>
-                            <h2>{preset.name}</h2>
-                            <div className="hint">{preset.description}</div>
-                            <button className="btn btn-outline btn-sm card-button" onClick={() => usePreset(preset.id)}>
+                        <section className="card" key={preset}>
+                            <h2>{preset}</h2>
+                            <button className="btn btn-outline btn-sm card-button" onClick={() => usePreset(preset)}>
                                 Use preset
                             </button>
                         </section>

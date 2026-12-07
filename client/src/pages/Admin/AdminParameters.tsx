@@ -28,8 +28,8 @@ export function AdminParameters({ parameters, onSaved }: Props) {
                     </thead>
                     <tbody>
                     {parameters.map((parameter) => (
-                        <tr key={parameter.key}>
-                            <td>{parameter.name}</td>
+                        <tr key={parameter.id}>
+                            <td>{parameter.key}</td>
                             <td>{parameter.value}</td>
                             <td>{parameter.effectiveFrom}</td>
                             <td>

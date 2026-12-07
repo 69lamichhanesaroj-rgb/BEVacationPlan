@@ -1,20 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Account } from "@/Types";
-import { costOfRange, createRequest } from "@/api/FakeApi";
+import type { RequestPreviewDto } from "@/api/Api";
+import { api, errorMessage } from "@/api/client";
 
 type Props = { day: string; onClose: () => void; onSaved: () => void };
 
 export function RequestModal({ day, onClose, onSaved }: Props) {
-    const [account, setAccount] = useState<Account>("weeks1_5");
+    const [account, setAccount] = useState<Account>("Week15");
     const [from, setFrom] = useState(day);
     const [to, setTo] = useState(day);
+    const [preview, setPreview] = useState<RequestPreviewDto | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
-    const { workdays, hours } = costOfRange(from, to);
+    // Ask the backend what the request would cost every time the account or dates change
+    async function loadPreview() {
+        setPreview(null);
+        setError(null);
+        if (from === "" || to === "") return;
+        try {
+            setPreview(await api.holidayRequestPreview({ account, startDate: from, endDate: to }));
+        } catch (e) {
+            setError(await errorMessage(e));
+        }
+    }
+
+    useEffect(() => {
+        loadPreview();
+    }, [account, from, to]);
 
     async function submit() {
-        await createRequest(account, from, to);
-        onSaved();
-        onClose();
+        try {
+            await api.holidayRequestSubmit({ account, startDate: from, endDate: to });
+            onSaved();
+            onClose();
+        } catch (e) {
+            setError(await errorMessage(e));
+        }
     }
 
     return (
@@ -24,8 +45,8 @@ export function RequestModal({ day, onClose, onSaved }: Props) {
                 <label>
                     Account{" "}
                     <select value={account} onChange={(e) => setAccount(e.target.value as Account)}>
-                        <option value="weeks1_5">Weeks 1–5</option>
-                        <option value="week6">Week 6</option>
+                        <option value="Week15">Weeks 1–5</option>
+                        <option value="Week6">Week 6</option>
                     </select>
                 </label>
                 <label>
@@ -34,11 +55,21 @@ export function RequestModal({ day, onClose, onSaved }: Props) {
                 <label>
                     To <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
                 </label>
-                <p>
-                    {workdays} workday{workdays === 1 ? "" : "s"} = {hours.toFixed(2)}h
-                </p>
+
+                {preview && (
+                    <p>
+                        {preview.totalHours.toFixed(2)}h · available after: {preview.availableAfter.toFixed(2)}h
+                    </p>
+                )}
+                {preview && preview.problems.map((problem) => (
+                    <p key={problem} className="error">{problem}</p>
+                ))}
+                {error && <p className="error">{error}</p>}
+
                 <div className="modal-actions">
-                    <button className="btn btn-primary" onClick={submit}>Submit</button>
+                    <button className="btn btn-primary" onClick={submit} disabled={!preview || !preview.canSubmit}>
+                        Submit
+                    </button>
                     <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
                 </div>
             </div>

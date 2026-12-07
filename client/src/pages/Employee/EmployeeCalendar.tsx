@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Absence, HolidayRequest } from "@/Types";
+import type { HolidayRequest } from "@/Types";
 import { HolidayCalendar } from "@/components/HolidayCalendar";
 import { AbsenceList } from "@/components/AbsenceList";
 import { RequestModal } from "@/components/Employee/RequestModal";
 import { RequestsTable } from "@/components/Employee/RequestsTable";
 
-type Props = { requests: HolidayRequest[]; absences: Absence[]; holidays: string[]; onSaved: () => void };
+type Props = { requests: HolidayRequest[]; absences: HolidayRequest[]; holidays: string[]; onSaved: () => void };
 
 export function EmployeeCalendar({ requests, absences, holidays, onSaved }: Props) {
     const [selectedDay, setSelectedDay] = useState<string | null>(null);

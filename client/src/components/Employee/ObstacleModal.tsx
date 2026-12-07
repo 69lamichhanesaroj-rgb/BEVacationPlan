@@ -1,19 +1,25 @@
 import { useState } from "react";
 import type { HolidayRequest, ObstacleType } from "@/Types";
 import { reportObstacle } from "@/api/FakeApi";
+import { errorMessage } from "@/api/client";
 
 type Props = { request: HolidayRequest; onClose: () => void; onSaved: () => void };
 
 export function ObstacleModal({ request, onClose, onSaved }: Props) {
     const [type, setType] = useState<ObstacleType>("illness-during");
-    const [from, setFrom] = useState(request.from);
-    const [to, setTo] = useState(request.from);
+    const [from, setFrom] = useState(request.startDate);
+    const [to, setTo] = useState(request.startDate);
     const [docRef, setDocRef] = useState("");
+    const [error, setError] = useState<string | null>(null);
 
     async function submit() {
-        await reportObstacle(request.id, type, from, to, docRef);
-        onSaved();
-        onClose();
+        try {
+            await reportObstacle(request.id, type, from, to, docRef);
+            onSaved();
+            onClose();
+        } catch (e) {
+            setError(await errorMessage(e));
+        }
     }
 
     return (
@@ -37,6 +43,7 @@ export function ObstacleModal({ request, onClose, onSaved }: Props) {
                     Documentation ref <input value={docRef} onChange={(e) => setDocRef(e.target.value)} />
                 </label>
                 <p>Weeks 1–5 replacement after 5 sick days. Week 6 only in special cases.</p>
+                {error && <p className="error">{error}</p>}
                 <div className="modal-actions">
                     <button className="btn btn-primary" onClick={submit}>Save</button>
                     <button className="btn btn-ghost" onClick={onClose}>Cancel</button>

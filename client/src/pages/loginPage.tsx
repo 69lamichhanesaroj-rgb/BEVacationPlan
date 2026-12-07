@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { login } from "@/api/FakeApi";
+import { api, saveLogin, toRole } from "@/api/client";
 import type { User } from "@/Types";
 
 type Props = { onLogin: (user: User) => void };
@@ -17,7 +17,9 @@ export function LoginPage({ onLogin }: Props) {
         setLoading(true);
 
         try {
-            const user = await login(email, password);
+            const response = await api.authLogin({ email, password });
+            const user: User = { id: response.id, email: response.email, role: toRole(response.role) };
+            saveLogin(response.token, user);
             onLogin(user);
         } catch {
             setError("Invalid email or password");

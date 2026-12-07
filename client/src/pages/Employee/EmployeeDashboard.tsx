@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { accountName, type Balance, type HolidayRequest, type TransferRequest } from "@/Types";
-import { getMyBalances } from "@/api/FakeApi";
+import { accountName, type HolidayRequest, type TransferRequest } from "@/Types";
+import type { BalanceLineDto } from "@/api/Api";
+import { api } from "@/api/client";
 import { BalanceCards } from "@/components/Employee/BalanceCards";
 import { RequestsTable } from "@/components/Employee/RequestsTable";
 import { TransferModal } from "@/components/Employee/TransferModal";
@@ -9,12 +10,13 @@ type Props = { requests: HolidayRequest[]; transfers: TransferRequest[]; onSaved
 
 export function EmployeeDashboard({ requests, transfers, onSaved }: Props) {
     const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-    const [balances, setBalances] = useState<Balance[]>([]);
+    const [balances, setBalances] = useState<BalanceLineDto[]>([]);
     const [showTransfer, setShowTransfer] = useState(false);
 
     async function loadBalances() {
         if (date === "") return;
-        setBalances(await getMyBalances(date));
+        const balance = await api.ledgerMyBalance({ date });
+        setBalances(balance.accounts);
     }
 
     useEffect(() => {
@@ -59,7 +61,7 @@ export function EmployeeDashboard({ requests, transfers, onSaved }: Props) {
                         <tr key={t.id}>
                             <td>{accountName(t.account)}</td>
                             <td>{t.hours.toFixed(2)}</td>
-                            <td className="capitalize">{t.status}</td>
+                            <td>{t.status}</td>
                             <td>{t.comment}</td>
                         </tr>
                     ))}

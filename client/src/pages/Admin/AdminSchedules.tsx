@@ -10,10 +10,9 @@ export function AdminSchedules({ employees, schedules, onSaved }: Props) {
     const today = new Date().toISOString().slice(0, 10);
 
     function historyFor(employee: Employee): WorkSchedule[] {
-        return schedules.filter((s) => s.employeeId === employee.user.id);
+        return schedules.filter((s) => s.employeeId === employee.id);
     }
-
-    // The schedule in use today is the newest one that has already started.
+    
     function currentFor(employee: Employee): WorkSchedule | undefined {
         const started = historyFor(employee).filter((s) => s.effectiveFrom <= today);
         return started[started.length - 1];
@@ -46,8 +45,8 @@ export function AdminSchedules({ employees, schedules, onSaved }: Props) {
                     {employees.map((employee) => {
                         const schedule = currentFor(employee);
                         return (
-                            <tr key={employee.user.id}>
-                                <td>{employee.user.username}</td>
+                            <tr key={employee.id}>
+                                <td>{employee.name}</td>
                                 <td>{workDayText(schedule?.days[0])}</td>
                                 <td>{workDayText(schedule?.days[1])}</td>
                                 <td>{workDayText(schedule?.days[2])}</td>

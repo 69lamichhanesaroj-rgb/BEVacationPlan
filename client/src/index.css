@@ -68,10 +68,6 @@ button {
   text-align: center;
 }
 
-.capitalize {
-  text-transform: capitalize;
-}
-
 /* Buttons */
 
 .btn {
@@ -174,26 +170,26 @@ button {
   gap: 4px;
 }
 
-.topbar nav button {
+.topbar nav a {
   padding: 8px 16px;
   background: transparent;
   border: none;
+  text-decoration: none;
   border-radius: 8px;
   color: var(--muted);
   font-size: 14px;
   transition: background-color var(--transition), color var(--transition);
 }
 
-.topbar nav button:hover:not(:disabled) {
+.topbar nav a:hover {
   background: var(--accent-soft);
   color: var(--accent);
 }
 
-.topbar nav button:disabled {
+.topbar nav a.active {
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
-  cursor: default;
 }
 
 .topbar .spacer {
@@ -732,6 +728,10 @@ button {
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   font: inherit;
+}
+
+.year-input {
+  width: 100px;
 }
 
 .holiday-calendar .cal-selected .rdp-day_button,

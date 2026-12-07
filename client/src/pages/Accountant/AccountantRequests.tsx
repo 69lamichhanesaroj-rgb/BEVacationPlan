@@ -1,17 +1,17 @@
 import { useState } from "react";
-import { accountName, type Employee, type HolidayRequest, type TransferRequest } from "@/Types";
+import { accountName, type EmployeeWithBalances, type HolidayRequest, type TransferRequest } from "@/Types";
 import { ReviewRequestModal } from "@/components/Accountant/ReviewRequestModal";
 import { ReviewTransferModal } from "@/components/Accountant/ReviewTransferModal";
 
 type Props = {
-    employees: Employee[];
+    employees: EmployeeWithBalances[];
     requests: HolidayRequest[];
     transfers: TransferRequest[];
     onSaved: () => void;
 };
 
 function needsReview(request: HolidayRequest): boolean {
-    return request.status === "pending" || request.status === "cancelling";
+    return request.status === "Pending" || request.status === "Cancelling";
 }
 
 export function AccountantRequests({ employees, requests, transfers, onSaved }: Props) {
@@ -21,17 +21,7 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
     // Requests that need a decision are shown first.
     const sorted = [...requests.filter(needsReview), ...requests.filter((r) => !needsReview(r))];
 
-    function employeeFor(employeeId: number): Employee | undefined {
-        return employees.find((e) => e.user.id === employeeId);
-    }
-
-    function employeeName(employeeId: number): string {
-        const employee = employeeFor(employeeId);
-        return employee ? employee.user.username : "Unknown";
-    }
-
-    const reviewEmployee = review ? employeeFor(review.employeeId) : undefined;
-    const transferEmployee = reviewTransfer ? employeeFor(reviewTransfer.employeeId) : undefined;
+    const reviewEmployee = review ? employees.find((e) => e.id === review.employeeId) : undefined;
 
     return (
         <>
@@ -45,7 +35,6 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                         <th>Employee</th>
                         <th>Account</th>
                         <th>Dates</th>
-                        <th>Workdays</th>
                         <th>Hours</th>
                         <th>Status</th>
                         <th>Comment</th>
@@ -55,12 +44,11 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                     <tbody>
                     {sorted.map((request) => (
                         <tr key={request.id}>
-                            <td>{employeeName(request.employeeId)}</td>
+                            <td>{request.employeeName}</td>
                             <td>{accountName(request.account)}</td>
-                            <td>{request.from}–{request.to}</td>
-                            <td>{request.workdays}</td>
+                            <td>{request.startDate}–{request.endDate}</td>
                             <td>{request.hours.toFixed(2)}</td>
-                            <td className="capitalize">{request.status}</td>
+                            <td>{request.status}</td>
                             <td>{request.comment}</td>
                             <td>
                                 {needsReview(request) && (
@@ -93,13 +81,13 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                     <tbody>
                     {transfers.map((transfer) => (
                         <tr key={transfer.id}>
-                            <td>{employeeName(transfer.employeeId)}</td>
+                            <td>{transfer.employeeName}</td>
                             <td>{accountName(transfer.account)}</td>
                             <td>{transfer.hours.toFixed(2)}</td>
-                            <td className="capitalize">{transfer.status}</td>
+                            <td>{transfer.status}</td>
                             <td>{transfer.comment}</td>
                             <td>
-                                {transfer.status === "pending" && (
+                                {transfer.status === "Pending" && (
                                     <button className="btn btn-outline btn-sm" onClick={() => setReviewTransfer(transfer)}>
                                         Review
                                     </button>
@@ -119,10 +107,9 @@ export function AccountantRequests({ employees, requests, transfers, onSaved }: 
                     onSaved={onSaved}
                 />
             )}
-            {reviewTransfer && transferEmployee && (
+            {reviewTransfer && (
                 <ReviewTransferModal
                     transfer={reviewTransfer}
-                    employee={transferEmployee}
                     onClose={() => setReviewTransfer(null)}
                     onSaved={onSaved}
                 />

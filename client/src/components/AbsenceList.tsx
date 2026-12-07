@@ -1,7 +1,7 @@
-import type { Absence } from "@/Types";
+import type { HolidayRequest } from "@/Types";
 
 // onRequest is only passed on the employee calendar, where the panel also shows a "Request holiday" button.
-type Props = { day: string | null; absences: Absence[]; onRequest?: () => void };
+type Props = { day: string | null; absences: HolidayRequest[]; onRequest?: () => void };
 
 export function AbsenceList({ day, absences, onRequest }: Props) {
     if (!day) {
@@ -13,7 +13,7 @@ export function AbsenceList({ day, absences, onRequest }: Props) {
         );
     }
 
-    const away = absences.filter((a) => a.from <= day && day <= a.to);
+    const away = absences.filter((a) => a.startDate <= day && day <= a.endDate);
 
     return (
         <section className="card">
@@ -28,9 +28,9 @@ export function AbsenceList({ day, absences, onRequest }: Props) {
             ) : (
                 <ul className="day-list">
                     {away.map((absence) => (
-                        <li key={absence.requestId}>
+                        <li key={absence.id}>
                             <strong>{absence.employeeName}</strong>
-                            <span className="capitalize">{absence.status}</span>
+                            <span>{absence.status}</span>
                         </li>
                     ))}
                 </ul>

@@ -22,7 +22,8 @@ function startOfMonth(date: Date): Date {
     return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
-function CalendarDay({ day: _day, children, modifiers, ...props }: DayButtonProps) {
+// One day in the calendar, with a coloured dot for approved or pending holiday
+function DayButton({ day: _day, children, modifiers, ...props }: DayButtonProps) {
     const marker = modifiers.approved ? "approved" : modifiers.pending ? "pending" : null;
 
     return (
@@ -40,7 +41,7 @@ export function HolidayCalendar({ requests, holidays, selectedDay, onDayClick, h
 
     function covers(date: Date, status: HolidayRequest["status"]): boolean {
         const iso = toIso(date);
-        return requests.some((r) => r.status === status && iso >= r.from && iso <= r.to);
+        return requests.some((r) => r.status === status && iso >= r.startDate && iso <= r.endDate);
     }
 
     return (
@@ -65,8 +66,8 @@ export function HolidayCalendar({ requests, holidays, selectedDay, onDayClick, h
                 showOutsideDays={false}
                 modifiers={{
                     holiday: (date: Date) => holidays.includes(toIso(date)),
-                    approved: (date: Date) => covers(date, "approved") || covers(date, "cancelling"),
-                    pending: (date: Date) => covers(date, "pending"),
+                    approved: (date: Date) => covers(date, "Approved") || covers(date, "Cancelling"),
+                    pending: (date: Date) => covers(date, "Pending"),
                     weekend: { dayOfWeek: [0, 6] },
                     selected: (date: Date) => toIso(date) === selectedDay,
                 }}
@@ -77,7 +78,7 @@ export function HolidayCalendar({ requests, holidays, selectedDay, onDayClick, h
                     weekend: "cal-weekend",
                     selected: "cal-selected",
                 }}
-                components={{ DayButton: CalendarDay }}
+                components={{ DayButton }}
                 onDayClick={(date: Date) => onDayClick(toIso(date))}
                 footer={
                     <div className="legend">
