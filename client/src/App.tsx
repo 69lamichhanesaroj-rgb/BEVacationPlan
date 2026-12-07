@@ -1,24 +1,22 @@
-import { APITester } from "./APITester";
 import "./index.css";
 
-import logo from "./logo.svg";
-import reactLogo from "./react.svg";
+import { useState } from "react";
+import type { User } from "@/Types";
+import { LoginPage } from "@/pages/loginPage";
+import { EmployeeMain } from "@/pages/Employee/EmployeeMain";
+import { AccountantMain } from "@/pages/Accountant/AccountantMain";
+import { AdminMain } from "@/pages/Admin/AdminMain";
 
 export function App() {
-  return (
-    <div className="app">
-      <div className="logo-container">
-        <img src={logo} alt="Bun Logo" className="logo bun-logo" />
-        <img src={reactLogo} alt="React Logo" className="logo react-logo" />
-      </div>
+    const [user, setUser] = useState<User | null>(null);
 
-      <h1>Bun + React</h1>
-      <p>
-        Edit <code>src/App.tsx</code> and save to test HMR
-      </p>
-      <APITester />
-    </div>
-  );
+    if (user == null) return <LoginPage onLogin={setUser} />;
+
+    if (user.role == "employee") return <EmployeeMain me={user} onLogout={() => setUser(null)} />;
+
+    if (user.role == "accountant") return <AccountantMain me={user} onLogout={() => setUser(null)} />;
+
+    return <AdminMain me={user} onLogout={() => setUser(null)} />;
 }
 
 export default App;

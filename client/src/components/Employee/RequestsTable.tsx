@@ -1,0 +1,73 @@
+import { useState } from "react";
+import { ObstacleModal } from "@/components/Employee/ObstacleModal";
+import { accountName, type HolidayRequest } from "@/Types";
+import { requestCancellation, withdrawRequest } from "@/api/FakeApi";
+
+type Props = { requests: HolidayRequest[]; onSaved: () => void };
+
+export function RequestsTable({ requests, onSaved }: Props) {
+    const [reportFor, setReportFor] = useState<HolidayRequest | null>(null);
+    const today = new Date().toISOString().slice(0, 10);
+
+    async function withdraw(request: HolidayRequest) {
+        await withdrawRequest(request.id);
+        onSaved();
+    }
+
+    async function cancel(request: HolidayRequest) {
+        await requestCancellation(request.id);
+        onSaved();
+    }
+
+    return (
+        <>
+            <div className="table-wrap">
+                <table className="table">
+                    <thead>
+                    <tr>
+                        <th>Dates</th>
+                        <th>Account</th>
+                        <th>Days</th>
+                        <th>Hours</th>
+                        <th>Status</th>
+                        <th>Comment</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {requests.map((r) => (
+                        <tr key={r.id}>
+                            <td>
+                                {r.from}–{r.to}
+                            </td>
+                            <td>{accountName(r.account)}</td>
+                            <td>{r.workdays}</td>
+                            <td>{r.hours.toFixed(2)}</td>
+                            <td className="capitalize">{r.status}</td>
+                            <td>{r.comment}</td>
+                            <td>
+                                {r.status === "pending" && (
+                                    <button className="btn btn-outline btn-sm" onClick={() => withdraw(r)}>
+                                        Withdraw
+                                    </button>
+                                )}
+                                {r.status === "approved" && r.from > today && (
+                                    <button className="btn btn-outline btn-sm" onClick={() => cancel(r)}>
+                                        Request cancellation
+                                    </button>
+                                )}
+                                {r.status === "approved" && (
+                                    <button className="btn btn-outline btn-sm" onClick={() => setReportFor(r)}>
+                                        Report illness / obstacle
+                                    </button>
+                                )}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </div>
+            {reportFor && <ObstacleModal request={reportFor} onClose={() => setReportFor(null)} onSaved={onSaved} />}
+        </>
+    );
+}
