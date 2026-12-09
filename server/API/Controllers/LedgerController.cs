@@ -40,21 +40,25 @@ public class LedgerController(LedgerService ledger): ControllerBase
     
     // My Ledger : any logged in user can see their own ledger entries.
     [HttpGet("me/balance")]
+    [ProducesResponseType<BalanceDto>(200)]
     public IActionResult MyBalance([FromQuery]DateOnly? date) =>
         Respond(() => ledger.GetBalance(ledger.GetEmployeeIdForUser(ActorId), date ?? Today));
     
     [HttpGet("me/entries")]
+    [ProducesResponseType<List<LedgerEntryDto>>(200)]
     public IActionResult MyEntries() =>
         Respond(() => ledger.GetEntries(ledger.GetEmployeeIdForUser(ActorId)));
     
     // Admin Ledger : only system owners and accountants can see any employee's ledger entries.
     [HttpGet("{employeeId:int}/balance")]
     [Authorize(Roles = $"{RoleNames.SystemOwner},{RoleNames.Accountant}")]
+    [ProducesResponseType<BalanceDto>(200)]
     public IActionResult EmployeeBalance(int employeeId, [FromQuery]DateOnly? date) =>
         Respond(() => ledger.GetBalance(employeeId, date ?? Today));
     
     [HttpGet("{employeeId:int}/entries")]
     [Authorize(Roles = $"{RoleNames.SystemOwner},{RoleNames.Accountant}")]
+    [ProducesResponseType<List<LedgerEntryDto>>(200)]
     public IActionResult EmployeeEntries(int employeeId) =>
         Respond(() => ledger.GetEntries(employeeId));
     

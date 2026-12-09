@@ -39,6 +39,7 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
     // EMPLOYEES,a login that has an employee profile
 
     [HttpPost("preview")]
+    [ProducesResponseType<RequestPreviewDto>(200)]
     public IActionResult Preview([FromBody] SubmitHolidayRequest request) =>
         Respond(() => service.Preview(ActorId, request.Account, request.StartDate, request.EndDate));
 
@@ -47,6 +48,7 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
         Respond(() => new { id = service.Submit(ActorId, request.Account, request.StartDate, request.EndDate, request.Comment) });
 
     [HttpGet("mine")]
+    [ProducesResponseType<List<HolidayRequestDto>>(200)]
     public IActionResult Mine() =>
         Respond(() => service.GetMine(ActorId));
 
@@ -62,6 +64,7 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
 
     [HttpGet]
     [Authorize(Roles = $"{RoleNames.Accountant},{RoleNames.SystemOwner}")]
+    [ProducesResponseType<List<HolidayRequestDto>>(200)]
     public IActionResult GetAll([FromQuery] string? status) =>
         Respond(() => service.GetAll(status));
     

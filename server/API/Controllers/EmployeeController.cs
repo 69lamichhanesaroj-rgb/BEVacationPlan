@@ -22,6 +22,7 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
 
     [HttpPost]
     [Authorize(Roles = RoleNames.SystemOwner)]
+    [ProducesResponseType<int>(200)]
     public IActionResult CreateEmployee([FromBody] CreateEmployeeRequest request)
     {
         try

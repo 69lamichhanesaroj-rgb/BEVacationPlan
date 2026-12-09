@@ -19,6 +19,7 @@ public class NonWorkingDayController(NonWorkingDayService service) : ControllerB
     
     // GET api/nonworkingday year=2026
     [HttpGet]
+    [ProducesResponseType<List<NonWorkingDayDto>>(200)]
     public IActionResult GetRange([FromQuery(Name = "from")] DateOnly ? fromDate,
                                   [FromQuery(Name = "to")] DateOnly ? toDate)
     {
@@ -39,6 +40,7 @@ public class NonWorkingDayController(NonWorkingDayService service) : ControllerB
     
     [HttpPost("import/{year:int}")]
     [Authorize(Roles = RoleNames.SystemOwner)]
+    [ProducesResponseType<List<NonWorkingDayDto>>(200)]
     public async Task<IActionResult> ImportPublicHolidays(int year)
     {
         try
@@ -63,6 +65,7 @@ public class NonWorkingDayController(NonWorkingDayService service) : ControllerB
 
     [HttpPost("company")]
     [Authorize(Roles = RoleNames.SystemOwner)]
+    [ProducesResponseType<int>(200)]
     public IActionResult AddCompanyDay([FromBody] AddCompanyDayRequest request)
     {
         try
