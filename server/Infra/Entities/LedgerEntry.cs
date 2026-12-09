@@ -2,6 +2,7 @@
 namespace Infra.Entities;
 
 //Rows are only inserted and never updated or deleted, so we don't need to track the actorUserId or timestamps.
+[Table(Name = "LedgerEntries")]
 public class LedgerEntry
 {
     [PrimaryKey, Identity]
@@ -34,4 +35,7 @@ public class LedgerEntry
     
     [Column(Name = "CreatedByUserId")]
     public int? CreatedByUserId { get; set; }
+    
+    [Column(Name = "ExpiresOn")]
+    public DateOnly? ExpiresOn { get; set; } // the last day these hours can be used (set on accruals and settlements)
 }

@@ -58,4 +58,24 @@ public class LedgerController(LedgerService ledger): ControllerBase
     public IActionResult EmployeeEntries(int employeeId) =>
         Respond(() => ledger.GetEntries(employeeId));
     
+    [HttpGet("me/expiry")]
+    public IActionResult MyExpiry() =>
+        Respond(() => ledger.GetExpiryFlags(ledger.GetEmployeeIdForUser(ActorId)));
+
+    [HttpGet("employee/{employeeId:int}/expiry")]
+    [Authorize(Roles = $"{RoleNames.Accountant},{RoleNames.SystemOwner}")]
+    public IActionResult EmployeeExpiry(int employeeId) =>
+        Respond(() => ledger.GetExpiryFlags(employeeId));
+
+// Everything that expires within the next N days, for all current employees (default 120)
+    [HttpGet("expiry")]
+    [Authorize(Roles = $"{RoleNames.Accountant},{RoleNames.SystemOwner}")]
+    public IActionResult CompanyExpiry([FromQuery] int? withinDays) =>
+        Respond(() => ledger.GetCompanyExpiry(withinDays ?? 120));
+
+// Hours paid out or sent to the holiday fund in a period: the handover to payroll
+    [HttpGet("settlements")]
+    [Authorize(Roles = $"{RoleNames.Accountant},{RoleNames.SystemOwner}")]
+    public IActionResult Settlements([FromQuery(Name = "from")] DateOnly? fromDate, [FromQuery(Name = "to")] DateOnly? toDate) =>
+        Respond(() => ledger.GetSettlements(fromDate ?? new DateOnly(Today.Year, 1, 1), toDate ?? Today));
 }

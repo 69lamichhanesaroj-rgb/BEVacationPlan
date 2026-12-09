@@ -43,6 +43,9 @@ builder.Services.AddScoped<HolidayRuleService>();
 builder.Services.AddScoped<SeedHolidayRule>();
 builder.Services.AddScoped<LedgerService>();
 builder.Services.AddScoped<HolidayRequestService>();
+builder.Services.AddScoped<NonWorkingDayService>();
+builder.Services.AddHttpClient<PublicHolidayClient>();
+builder.Services.AddScoped<TransferService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -102,6 +105,13 @@ using (var scope = app.Services.CreateScope())
     db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_Accrual ON LedgerEntries (EmployeeId, Account, EntryDate) WHERE EntryType = 'Accrual'");
     
     db.CreateTable<HolidayRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    
+    db.CreateTable<HolidayRequestEvent>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_RequestEntry ON LedgerEntries (RequestId, EntryType) WHERE RequestId IS NOT NULL");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_Settlement ON LedgerEntries (EmployeeId, Account, ExpiresOn, EntryType) WHERE EntryType IN ('PaidOut','Forfeited')");
+    
+    db.CreateTable<TransferRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    
 }
 
 

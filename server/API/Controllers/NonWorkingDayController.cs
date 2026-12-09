@@ -9,7 +9,7 @@ namespace API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize] // everyone logged in may read  but only the system owner may change
+[Authorize] 
 public class NonWorkingDayController(NonWorkingDayService service) : ControllerBase
 {
     private int ActorId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) // This is the ID of the user making the request, extracted from the JWT token.
