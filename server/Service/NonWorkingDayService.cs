@@ -16,7 +16,8 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
     public List<NonWorkingDayDto> GetRange(DateOnly from, DateOnly to)
     {
         if (to < from)
-            throw new ArgumentException("'to' cannot be before 'from'.");
+            throw new ArgumentException("'to'" +
+                                        " cannot be before 'from'.");
 
         return db.NonWorkingDays.ToList()
             .Where(d => d.Date >= from && d.Date <= to)
@@ -101,6 +102,14 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
         if(day.Date <= DateOnly.FromDateTime(DateTime.Today))
             throw new InvalidOperationException("Only future company days can be removed.");
         
+        
+        // A pending or approved request across this date was calculated WITHOUT this day costing hours.
+        // Removing it now would make that calculation wrong.
+        var covered = db.HolidayRequests.ToList().Any(r =>
+            HolidayRequestStatuses.BlocksDates(r.Status)
+            && r.StartDate <= day.Date && r.EndDate >= day.Date);
+        if (covered)
+            throw new InvalidOperationException("A holiday request covers this date. Reject or cancel it first.");
         db.Delete(day);
     }
     

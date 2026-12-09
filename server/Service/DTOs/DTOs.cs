@@ -49,7 +49,12 @@ public record AddCompanyDayRequest(
     DateOnly Date,
     [Required, MinLength(2), MaxLength(100)] string Name);
     
-public record LedgerEntryDto(int Id,string Account, string EntryType, DateOnly EntryDate, decimal Hours, int? RequestId, string Note);
+public record LedgerEntryDto(int Id, string Account, string EntryType, DateOnly EntryDate, decimal Hours, int? RequestId, string Note, DateOnly? ExpiresOn);
+
+public record ExpiryFlagDto(int EmployeeId, string EmployeeName, string Account, DateOnly ExpiresOn, int DaysLeft,
+    decimal RemainingHours, decimal MustBeTakenHours, decimal TransferOrPayoutHours, string Advice);
+
+public record SettlementDto(int EmployeeId, string EmployeeName, string Account, string Kind, DateOnly Date, decimal Hours, string Note);
 public record BalanceLineDto(string Account, decimal TotalHours, decimal AvailableHours);
 
 public record BalanceDto(int EmployeeId, DateOnly Date, bool IncludesProjection, List<BalanceLineDto> Accounts);
@@ -61,4 +66,23 @@ public record RequestPreviewDto(string Account, DateOnly StartDate, DateOnly End
     List<RequestDayDto> Days, decimal AvailableBefore, decimal AvailableAfter, bool CanSubmit, List<string> Problems);
 
 public record HolidayRequestDto(int Id, int EmployeeId, string EmployeeName, string Account, DateOnly StartDate,
-    DateOnly EndDate, decimal Hours, string Status, string? Comment, DateTime CreatedAtUtc);
+    DateOnly EndDate, decimal Hours, string Status, string? Comment, DateTime CreatedAtUtc, string? DecisionNote, DateTime? DecidedAtUtc);
+
+public record DecideRequest(string? Note);
+
+public record CancellationReasonRequest([Required, MinLength(3)] string Reason);
+
+public record RequestEventDto(string EventType, string By, DateTime AtUtc, string? Note);
+
+public record TransferOptionDto(string Account, DateOnly SourceExpiresOn, DateOnly Deadline, DateOnly NewExpiresOn,
+    decimal RemainingHours, decimal MaxTransferableHours);
+
+public record TransferOptionsDto(bool Enabled, string? Message, List<TransferOptionDto> Options);
+
+public record SubmitTransferRequest([Required] string Account, DateOnly SourceExpiresOn, decimal Hours, string? Comment);
+
+public record ApproveTransferRequest([Required, MinLength(3)] string AgreementReference, string? Note);
+
+public record TransferRequestDto(int Id, int EmployeeId, string EmployeeName, string Account, DateOnly SourceExpiresOn,
+    decimal Hours, string Status, string? Comment, DateTime CreatedAtUtc, string? AgreementReference,
+    string? DecisionNote, DateTime? DecidedAtUtc);

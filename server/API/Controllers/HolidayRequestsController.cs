@@ -57,7 +57,7 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
         Respond(() =>
         {
             service.Withdraw(ActorId, id);
-            return new { status = HolidayRequestsStatuses.Withdrawn };
+            return new { status = HolidayRequestStatuses.Withdrawn };
         });
 
     // ACCOUNTANT  and SYSTEM OWNER
@@ -67,4 +67,56 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
     [ProducesResponseType<List<HolidayRequestDto>>(200)]
     public IActionResult GetAll([FromQuery] string? status) =>
         Respond(() => service.GetAll(status));
+    
+    [HttpPost("{id:int}/approve")]
+    [Authorize(Roles = RoleNames.Accountant)]
+    public IActionResult Approve(int id, [FromBody] DecideRequest? request) =>
+        Respond(() =>
+        {
+            service.Approve(ActorId, id, request?.Note);
+            return new { status = HolidayRequestStatuses.Approved };
+        });
+
+    [HttpPost("{id:int}/reject")]
+    [Authorize(Roles = RoleNames.Accountant)]
+    public IActionResult Reject(int id, [FromBody] DecideRequest request) =>
+        Respond(() =>
+        {
+            service.Reject(ActorId, id, request.Note);
+            return new { status = HolidayRequestStatuses.Rejected };
+        });
+    
+    
+    [HttpPost("{id:int}/cancel-request")]
+    public IActionResult RequestCancellation(int id, [FromBody] CancellationReasonRequest request) =>
+        Respond(() =>
+        {
+            service.RequestCancellation(ActorId, id, request.Reason);
+            return new { status = HolidayRequestStatuses.CancellationRequested };
+        });
+
+    [HttpPost("{id:int}/approve-cancellation")]
+    [Authorize(Roles = RoleNames.Accountant)]
+    public IActionResult ApproveCancellation(int id, [FromBody] DecideRequest? request) =>
+        Respond(() =>
+        {
+            service.ApproveCancellation(ActorId, id, request?.Note);
+            return new { status = HolidayRequestStatuses.Cancelled };
+        });
+
+    [HttpPost("{id:int}/deny-cancellation")]
+    [Authorize(Roles = RoleNames.Accountant)]
+    public IActionResult DenyCancellation(int id, [FromBody] DecideRequest request) =>
+        Respond(() =>
+        {
+            service.DenyCancellation(ActorId, id, request.Note);
+            return new { status = HolidayRequestStatuses.Approved };
+        });
+
+    [HttpGet("{id:int}/events")]
+    public IActionResult Events(int id)
+    {
+        var seeAll = User.IsInRole(RoleNames.Accountant) || User.IsInRole(RoleNames.SystemOwner);
+        return Respond(() => service.GetEvents(ActorId, seeAll, id));
+    }
 }

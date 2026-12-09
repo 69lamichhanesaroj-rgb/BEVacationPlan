@@ -21,4 +21,8 @@ public class AppDataConnection(DataOptions options) : DataConnection(options)
     
     public ITable<HolidayRequest> HolidayRequests => this.GetTable<HolidayRequest>();
     
+    public ITable<HolidayRequestEvent> HolidayRequestEvents => this.GetTable<HolidayRequestEvent>();
+    
+    public ITable<TransferRequest> TransferRequests => this.GetTable<TransferRequest>();
+    
 }
