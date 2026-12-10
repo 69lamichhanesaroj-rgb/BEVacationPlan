@@ -209,7 +209,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
             if (today <= windowOpens || today > deadline)
                 continue;                                       // the window is not open
 
-            // One week of THIS person's hours (the rule says how many days that is).
+            // One week of this person's hours (the rule says how many days that is).
             var oneWeek = EmployeeService.WeeklyHoursOn(schedule, lot.ExpiresOn);
             var cap = maxDays * oneWeek / 5m;
 

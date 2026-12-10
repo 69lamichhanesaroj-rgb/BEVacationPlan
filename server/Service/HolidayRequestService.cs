@@ -106,6 +106,67 @@ public class HolidayRequestService(
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         return ToDtos(db.HolidayRequests.Where(r => r.EmployeeId == employeeId).ToList());
     }
+
+    // how long can i take off ?
+    public OutlookDto OutLook(int userId, string account, DateOnly start)
+    {
+        var employeeId = ledger.GetEmployeeIdForUser(userId);
+        // The first check also validates the input(account,start date)
+        var first = Evaluate(employeeId, account, start, start);
+
+        // A request fits when it has no problem
+        bool Fits(Evaluation evaluation) =>
+            evaluation.Problems.Count == 0 ||
+            (evaluation.Hundredths == 0 && evaluation.Problems.Count == 1);
+
+        Evaluation? TryEvaluate(DateOnly end)
+        {
+            try
+            {
+
+                return Evaluate(employeeId, account, start, end);
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        var best = first;
+        var low = start;
+
+        if (Fits(first))
+        {
+            var high = start.AddDays(364); // the longest request we allow
+            // Binary search: try the middle. If it fits, the answer is there or later. If not, it is earlier.
+            while (low < high)
+            {
+                var mid = low.AddDays((high.DayNumber - low.DayNumber + 1) / 2);   // rounded up, so the loop always moves
+                var candidate = TryEvaluate(mid);
+
+                if (candidate is not null && Fits(candidate))
+                {
+                    low = mid;
+                    best = candidate;
+                }
+                else
+                {
+                    high = mid.AddDays(-1);
+                }
+            }
+        }
+
+        var workingDays = Fits(first) ? best.Days.Count(d => d.Hours > 0) : 0;
+        var lastWorkingDay = best.Days.LastOrDefault(d => d.Hours > 0)?.Date ?? start;
+
+        var problems = new List<string>();
+        if (workingDays == 0)
+            problems = (TryEvaluate(start.AddDays(6)) ?? first).Problems;
+
+        return new OutlookDto(account, start, lastWorkingDay, workingDays, best.Hundredths / 100m,
+            best.AvailableBefore, problems);
+    }
+    
     
     //Accountant
     public List<HolidayRequestDto> GetAll(string? status)

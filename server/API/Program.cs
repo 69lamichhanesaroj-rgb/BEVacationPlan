@@ -46,12 +46,16 @@ builder.Services.AddScoped<HolidayRequestService>();
 builder.Services.AddScoped<NonWorkingDayService>();
 builder.Services.AddHttpClient<PublicHolidayClient>();
 builder.Services.AddScoped<TransferService>();
+<<<<<<< Updated upstream
 builder.Services.AddScoped<NonWorkingDayService>();
 
 // CORS lets the React client (running on another port/domain) call this API from the browser
 var clientOrigin = builder.Configuration["Cors:Origin"] ?? "http://localhost:3000";
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy => policy.WithOrigins(clientOrigin).AllowAnyHeader().AllowAnyMethod()));
+=======
+builder.Services.AddScoped<CalendarService>();
+>>>>>>> Stashed changes
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

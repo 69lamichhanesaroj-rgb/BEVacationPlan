@@ -119,4 +119,12 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
         var seeAll = User.IsInRole(RoleNames.Accountant) || User.IsInRole(RoleNames.SystemOwner);
         return Respond(() => service.GetEvents(ActorId, seeAll, id));
     }
+    
+    
+    
+    [HttpGet("outlook")]
+    public IActionResult Outlook([FromQuery] string account, [FromQuery] DateOnly? start) =>
+        start is null
+            ? BadRequest(new { message = "start is required, for example start=2027-02-01." })
+            : Respond(() => service.OutLook(ActorId, account, start.Value));
 }

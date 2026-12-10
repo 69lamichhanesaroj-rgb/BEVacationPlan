@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Service;
 using System.Security;
+using System.Security.Claims;
 using Infra.Entities;
 using Service.Security;
 
@@ -13,6 +14,8 @@ namespace API.Controllers;
 [Authorize]
 public class EmployeeController(EmployeeService employeeService) : ControllerBase
 {
+    
+    
     [HttpGet]
     [Authorize(Roles = $"{RoleNames.SystemOwner},{RoleNames.Accountant}")]
     public List<EmployeeDto> GetEmployees()
@@ -62,4 +65,6 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
             return Conflict(new { message = ex.Message });
         }
     }
+    
+   
 }
