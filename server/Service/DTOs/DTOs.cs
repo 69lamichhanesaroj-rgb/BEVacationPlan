@@ -86,3 +86,17 @@ public record ApproveTransferRequest([Required, MinLength(3)] string AgreementRe
 public record TransferRequestDto(int Id, int EmployeeId, string EmployeeName, string Account, DateOnly SourceExpiresOn,
     decimal Hours, string Status, string? Comment, DateTime CreatedAtUtc, string? AgreementReference,
     string? DecisionNote, DateTime? DecidedAtUtc);
+
+// One holiday period of one person. No hours, no account, no comment, colleagues see only the dates.
+public record CalendarPeriodDto(DateOnly StartDate, DateOnly EndDate, string Status);   // "Approved" or "Pending"
+
+public record CalendarEmployeeDto(int EmployeeId, string Name, List<CalendarPeriodDto> Periods);
+
+// ClosedReason is "Weekend", a holiday name, or null on a normal working day.
+public record CalendarDayDto(DateOnly Date, string? ClosedReason, int Scheduled, int Absent, int Present);
+
+public record CalendarDto(DateOnly From, DateOnly To, List<CalendarEmployeeDto> Employees, List<CalendarDayDto> Days);
+
+public record OutlookDto(string Account, DateOnly StartDate, DateOnly EndDate, int WorkingDays, decimal TotalHours,
+    decimal AvailableOnStart, List<string> Problems);
+

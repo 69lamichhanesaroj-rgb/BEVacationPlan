@@ -130,7 +130,7 @@ public class EmployeeService(AppDataConnection db, UserService userService)
 
     private static DateOnly MondayOnOrBefore(DateOnly date)
     {
-        // (n+6) % 7 means that Monday is 0, Tuesday is 1, ..., Sunday is 6. So if today is Wednesday (3), then daysSinceMonday = (3+6)%7 = 2, and we subtract 2 days to get back to Monday.
+        // (n+6) % 7 means that Monday is 0, Tuesday is 1, Sunday is 6. So if today is Wednesday (3), then daysSinceMonday = (3+6)%7 = 2, and we subtract 2 days to get back to Monday.
         var daysSinceMonday = ((int)date.DayOfWeek + 6) % 7;
         return date.AddDays(-daysSinceMonday);   //  Subtract that many days to get back to Monday
     }
@@ -164,4 +164,5 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         // Sum the minutes for that version.
         return rows.Where(r => r.ValidFrom == version).Sum(r => r.EndMinutes - r.StartMinutes); // no row means day off or weekend
     }
+
 }
