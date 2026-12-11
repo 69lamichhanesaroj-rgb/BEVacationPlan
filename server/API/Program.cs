@@ -32,9 +32,9 @@ var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() // re
 
 if (Encoding.UTF8.GetByteCount(jwtOptions.Key) < 32)
     throw new InvalidOperationException("Jwt:Key must be at least 32 characters.");
-
 builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddSingleton<TokenGen>();
+
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RoleService>();
@@ -46,16 +46,19 @@ builder.Services.AddScoped<HolidayRequestService>();
 builder.Services.AddScoped<NonWorkingDayService>();
 builder.Services.AddHttpClient<PublicHolidayClient>();
 builder.Services.AddScoped<TransferService>();
-<<<<<<< Updated upstream
-builder.Services.AddScoped<NonWorkingDayService>();
+builder.Services.AddScoped<CalendarService>();
+
+builder.Services.AddHttpClient<PublicHolidayClient>(client =>
+{
+    client.BaseAddress = new Uri("https://date.nager.at/");  // Set the base address for the HTTP client to the public holiday API. This allows the client to make requests to this API without needing to specify the full URL each time.
+    client.Timeout = TimeSpan.FromSeconds(10); // Set a timeout for the HTTP request to avoid hanging indefinitely if the external service is slow or unresponsive.
+});
 
 // CORS lets the React client (running on another port/domain) call this API from the browser
 var clientOrigin = builder.Configuration["Cors:Origin"] ?? "http://localhost:3000";
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy => policy.WithOrigins(clientOrigin).AllowAnyHeader().AllowAnyMethod()));
-=======
-builder.Services.AddScoped<CalendarService>();
->>>>>>> Stashed changes
+
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -74,19 +77,13 @@ builder.Services
         };
     });
 
-builder.Services.AddHttpClient<PublicHolidayClient>(client =>
-{
-    client.BaseAddress = new Uri("https://date.nager.at/");  // Set the base address for the HTTP client to the public holiday API. This allows the client to make requests to this API without needing to specify the full URL each time.
-    client.Timeout = TimeSpan.FromSeconds(10); // Set a timeout for the HTTP request to avoid hanging indefinitely if the external service is slow or unresponsive.
-});
+
 
 
 builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApiDocument(settings =>
-    settings.SchemaSettings.SchemaProcessors.Add(new API.RequiredPropertiesProcessor())); // see RequiredPropertiesProcessor.cs
-
+builder.Services.AddOpenApiDocument();
 
 var app = builder.Build(); // before this line we register the services and this line built the container and is locked, after this we request pipeline on app
 
@@ -96,37 +93,38 @@ var app = builder.Build(); // before this line we register the services and this
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDataConnection>();
-    db.CreateTable<Role>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
-    db.CreateTable<User>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
-    db.CreateTable<Employee>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
-    db.CreateTable<WorkScheduleDay>(statementHeader:"CREATE TABLE IF NOT EXISTS {0}");
+    
+    db.CreateTable<Role>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.CreateTable<User>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.CreateTable<Employee>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.CreateTable<WorkScheduleDay>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     db.CreateTable<HolidayRule>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
-    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_HolidayRules_Key_Date ON HolidayRules (RuleKey, EffectiveFrom)");
-    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_Employee_UserId ON Employees (UserId)");
-    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_WorkScheduleDay_Version ON WorkScheduleDays (EmployeeId, ValidFrom, Weekday)");
-    scope.ServiceProvider.GetRequiredService<SeedRole>().SeedRoles();
-    scope.ServiceProvider.GetRequiredService<SeedUser>().SeedUsers();
-    scope.ServiceProvider.GetRequiredService<SeedHolidayRule>().Seed();
-    
     db.CreateTable<NonWorkingDay>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
-    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_NonWorkingDays_Date ON NonWorkingDays (Date)"); // Ensure that the Date column in the NonWorkingDays table is unique, preventing duplicate entries for the same date.
-    
-    
     db.CreateTable<LedgerEntry>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
-    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_Accrual ON LedgerEntries (EmployeeId, Account, EntryDate) WHERE EntryType = 'Accrual'");
-    
     db.CreateTable<HolidayRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
-    
     db.CreateTable<HolidayRequestEvent>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.CreateTable<TransferRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    
+    
+    // Unique indexes: the database itself refuses duplicates, even if our code has a bug 
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_Users_Email ON Users (Email)");                                  // one login per email
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_Employee_UserId ON Employees (UserId)");                         // one employee profile per login
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_WorkScheduleDay_Version ON WorkScheduleDays (EmployeeId, ValidFrom, Weekday)");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_HolidayRules_Key_Date ON HolidayRules (RuleKey, EffectiveFrom)");
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_NonWorkingDays_Date ON NonWorkingDays (Date)");                   // Ensure that the Date column in the NonWorkingDays table is unique, preventing duplicate entries for the same date.
+    db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_Accrual ON LedgerEntries (EmployeeId, Account, EntryDate) WHERE EntryType = 'Accrual'");
     db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_RequestEntry ON LedgerEntries (RequestId, EntryType) WHERE RequestId IS NOT NULL");
     db.Execute("CREATE UNIQUE INDEX IF NOT EXISTS IX_LedgerEntries_Settlement ON LedgerEntries (EmployeeId, Account, ExpiresOn, EntryType) WHERE EntryType IN ('PaidOut','Forfeited')");
     
-    db.CreateTable<TransferRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     
+    // Seed data: roles first, because users refer to them
+    scope.ServiceProvider.GetRequiredService<SeedRole>().SeedRoles();
+    scope.ServiceProvider.GetRequiredService<SeedUser>().SeedUsers();
+    scope.ServiceProvider.GetRequiredService<SeedHolidayRule>().Seed();
 }
 
 
-
+// Middleware order matters, CORS - authentication (who are you?) - authorization (are you allowed?)
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
