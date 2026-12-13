@@ -1,0 +1,47 @@
+# Runs all tests on every push to master and on every pull request into master.
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  server:
+    name: Unit and integration tests (.NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Run tests
+        run: dotnet test 3rd-sem-exam.slnx
+
+  e2e:
+    name: E2E tests (Playwright)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4 # the E2E tests start the real API
+        with:
+          dotnet-version: 10.0.x
+      - uses: oven-sh/setup-bun@v2
+      - name: Install packages
+        run: bun install --frozen-lockfile
+      - name: Type check
+        run: bunx tsc --noEmit -p tsconfig.json
+      - name: Install the browser
+        run: bunx playwright install --with-deps chromium
+      - name: Run E2E tests
+        run: bun run e2e
+      - name: Upload the report when a test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: client/playwright-report
