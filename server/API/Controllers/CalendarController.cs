@@ -11,6 +11,7 @@ public class CalendarController(CalendarService service) : ControllerBase
 {
     // GET /api/calendar, default is this month and the next)
     [HttpGet]
+    [ProducesResponseType<CalendarDto>(200)]
     public IActionResult Get([FromQuery(Name = "from")] DateOnly? fromDate, [FromQuery(Name = "to")] DateOnly? toDate)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);

@@ -83,6 +83,9 @@ public record SubmitTransferRequest([Required] string Account, DateOnly SourceEx
 
 public record ApproveTransferRequest([Required, MinLength(3)] string AgreementReference, string? Note);
 
+// Answer of the endpoints that only change a status (approve, reject, withdraw...).
+public record StatusDto(string Status);
+
 public record TransferRequestDto(int Id, int EmployeeId, string EmployeeName, string Account, DateOnly SourceExpiresOn,
     decimal Hours, string Status, string? Comment, DateTime CreatedAtUtc, string? AgreementReference,
     string? DecisionNote, DateTime? DecidedAtUtc);

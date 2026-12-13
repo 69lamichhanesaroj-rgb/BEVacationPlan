@@ -23,6 +23,42 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface CalendarDto {
+  /** @format date */
+  from: string;
+  /** @format date */
+  to: string;
+  employees: CalendarEmployeeDto[];
+  days: CalendarDayDto[];
+}
+
+export interface CalendarEmployeeDto {
+  /** @format int32 */
+  employeeId: number;
+  name: string;
+  periods: CalendarPeriodDto[];
+}
+
+export interface CalendarPeriodDto {
+  /** @format date */
+  startDate: string;
+  /** @format date */
+  endDate: string;
+  status: string;
+}
+
+export interface CalendarDayDto {
+  /** @format date */
+  date: string;
+  closedReason?: string | null;
+  /** @format int32 */
+  scheduled: number;
+  /** @format int32 */
+  absent: number;
+  /** @format int32 */
+  present: number;
+}
+
 export interface EmployeeDto {
   /** @format int32 */
   id: number;
@@ -110,6 +146,44 @@ export interface HolidayRequestDto {
   comment?: string | null;
   /** @format date-time */
   createdAtUtc: string;
+  decisionNote?: string | null;
+  /** @format date-time */
+  decidedAtUtc?: string | null;
+}
+
+export interface StatusDto {
+  status: string;
+}
+
+export interface DecideRequest {
+  note?: string | null;
+}
+
+export interface CancellationReasonRequest {
+  reason: string;
+}
+
+export interface RequestEventDto {
+  eventType: string;
+  by: string;
+  /** @format date-time */
+  atUtc: string;
+  note?: string | null;
+}
+
+export interface OutlookDto {
+  account: string;
+  /** @format date */
+  startDate: string;
+  /** @format date */
+  endDate: string;
+  /** @format int32 */
+  workingDays: number;
+  /** @format decimal */
+  totalHours: number;
+  /** @format decimal */
+  availableOnStart: number;
+  problems: string[];
 }
 
 export interface HolidayRuleDto {
@@ -167,6 +241,39 @@ export interface LedgerEntryDto {
   /** @format int32 */
   requestId?: number | null;
   note: string;
+  /** @format date */
+  expiresOn?: string | null;
+}
+
+export interface ExpiryFlagDto {
+  /** @format int32 */
+  employeeId: number;
+  employeeName: string;
+  account: string;
+  /** @format date */
+  expiresOn: string;
+  /** @format int32 */
+  daysLeft: number;
+  /** @format decimal */
+  remainingHours: number;
+  /** @format decimal */
+  mustBeTakenHours: number;
+  /** @format decimal */
+  transferOrPayoutHours: number;
+  advice: string;
+}
+
+export interface SettlementDto {
+  /** @format int32 */
+  employeeId: number;
+  employeeName: string;
+  account: string;
+  kind: string;
+  /** @format date */
+  date: string;
+  /** @format decimal */
+  hours: number;
+  note: string;
 }
 
 export interface NonWorkingDayDto {
@@ -188,6 +295,61 @@ export interface RoleDto {
   /** @format int32 */
   id: number;
   roleName: string;
+}
+
+export interface TransferOptionsDto {
+  enabled: boolean;
+  message?: string | null;
+  options: TransferOptionDto[];
+}
+
+export interface TransferOptionDto {
+  account: string;
+  /** @format date */
+  sourceExpiresOn: string;
+  /** @format date */
+  deadline: string;
+  /** @format date */
+  newExpiresOn: string;
+  /** @format decimal */
+  remainingHours: number;
+  /** @format decimal */
+  maxTransferableHours: number;
+}
+
+export interface SubmitTransferRequest {
+  account: string;
+  /** @format date */
+  sourceExpiresOn: string;
+  /** @format decimal */
+  hours: number;
+  comment?: string | null;
+}
+
+export interface TransferRequestDto {
+  /** @format int32 */
+  id: number;
+  /** @format int32 */
+  employeeId: number;
+  employeeName: string;
+  account: string;
+  /** @format date */
+  sourceExpiresOn: string;
+  /** @format decimal */
+  hours: number;
+  status: string;
+  comment?: string | null;
+  /** @format date-time */
+  createdAtUtc: string;
+  agreementReference?: string | null;
+  decisionNote?: string | null;
+  /** @format date-time */
+  decidedAtUtc?: string | null;
+}
+
+export interface ApproveTransferRequest {
+  agreementReference: string;
+  note?: string | null;
 }
 
 export interface UserDto {
@@ -495,6 +657,30 @@ export class Api<
     /**
      * No description
      *
+     * @tags Calendar
+     * @name CalendarGet
+     * @request GET:/api/Calendar
+     */
+    calendarGet: (
+      query?: {
+        /** @format date */
+        from?: string | null;
+        /** @format date */
+        to?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<CalendarDto, any>({
+        path: `/api/Calendar`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags Employee
      * @name EmployeeGetEmployees
      * @request GET:/api/Employee
@@ -578,11 +764,12 @@ export class Api<
       data: SubmitHolidayRequest,
       params: RequestParams = {},
     ) =>
-      this.request<Blob, any>({
+      this.request<number, any>({
         path: `/api/HolidayRequest`,
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
         ...params,
       }),
 
@@ -630,9 +817,153 @@ export class Api<
      * @request POST:/api/HolidayRequest/{id}/withdraw
      */
     holidayRequestWithdraw: (id: number, params: RequestParams = {}) =>
-      this.request<Blob, any>({
+      this.request<StatusDto, any>({
         path: `/api/HolidayRequest/${id}/withdraw`,
         method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequest
+     * @name HolidayRequestApprove
+     * @request POST:/api/HolidayRequest/{id}/approve
+     */
+    holidayRequestApprove: (
+      id: number,
+      data: DecideRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/HolidayRequest/${id}/approve`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequest
+     * @name HolidayRequestReject
+     * @request POST:/api/HolidayRequest/{id}/reject
+     */
+    holidayRequestReject: (
+      id: number,
+      data: DecideRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/HolidayRequest/${id}/reject`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequest
+     * @name HolidayRequestRequestCancellation
+     * @request POST:/api/HolidayRequest/{id}/cancel-request
+     */
+    holidayRequestRequestCancellation: (
+      id: number,
+      data: CancellationReasonRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/HolidayRequest/${id}/cancel-request`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequest
+     * @name HolidayRequestApproveCancellation
+     * @request POST:/api/HolidayRequest/{id}/approve-cancellation
+     */
+    holidayRequestApproveCancellation: (
+      id: number,
+      data: DecideRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/HolidayRequest/${id}/approve-cancellation`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequest
+     * @name HolidayRequestDenyCancellation
+     * @request POST:/api/HolidayRequest/{id}/deny-cancellation
+     */
+    holidayRequestDenyCancellation: (
+      id: number,
+      data: DecideRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/HolidayRequest/${id}/deny-cancellation`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequest
+     * @name HolidayRequestEvents
+     * @request GET:/api/HolidayRequest/{id}/events
+     */
+    holidayRequestEvents: (id: number, params: RequestParams = {}) =>
+      this.request<RequestEventDto[], any>({
+        path: `/api/HolidayRequest/${id}/events`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags HolidayRequest
+     * @name HolidayRequestOutlook
+     * @request GET:/api/HolidayRequest/outlook
+     */
+    holidayRequestOutlook: (
+      query?: {
+        account?: string;
+        /** @format date */
+        start?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<OutlookDto, any>({
+        path: `/api/HolidayRequest/outlook`,
+        method: "GET",
+        query: query,
+        format: "json",
         ...params,
       }),
 
@@ -662,11 +993,12 @@ export class Api<
       data: AddHolidayRuleRequest,
       params: RequestParams = {},
     ) =>
-      this.request<Blob, any>({
+      this.request<number, any>({
         path: `/api/HolidayRule`,
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
         ...params,
       }),
 
@@ -718,11 +1050,12 @@ export class Api<
       data: ApplyPresetRequest,
       params: RequestParams = {},
     ) =>
-      this.request<Blob, any>({
+      this.request<number, any>({
         path: `/api/HolidayRule/presets/apply`,
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
         ...params,
       }),
 
@@ -797,6 +1130,82 @@ export class Api<
       this.request<LedgerEntryDto[], any>({
         path: `/api/Ledger/${employeeId}/entries`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Ledger
+     * @name LedgerMyExpiry
+     * @request GET:/api/Ledger/me/expiry
+     */
+    ledgerMyExpiry: (params: RequestParams = {}) =>
+      this.request<ExpiryFlagDto[], any>({
+        path: `/api/Ledger/me/expiry`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Ledger
+     * @name LedgerEmployeeExpiry
+     * @request GET:/api/Ledger/employee/{employeeId}/expiry
+     */
+    ledgerEmployeeExpiry: (employeeId: number, params: RequestParams = {}) =>
+      this.request<ExpiryFlagDto[], any>({
+        path: `/api/Ledger/employee/${employeeId}/expiry`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Ledger
+     * @name LedgerCompanyExpiry
+     * @request GET:/api/Ledger/expiry
+     */
+    ledgerCompanyExpiry: (
+      query?: {
+        /** @format int32 */
+        withinDays?: number | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ExpiryFlagDto[], any>({
+        path: `/api/Ledger/expiry`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Ledger
+     * @name LedgerSettlements
+     * @request GET:/api/Ledger/settlements
+     */
+    ledgerSettlements: (
+      query?: {
+        /** @format date */
+        from?: string | null;
+        /** @format date */
+        to?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<SettlementDto[], any>({
+        path: `/api/Ledger/settlements`,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),
@@ -888,6 +1297,131 @@ export class Api<
       this.request<RoleDto[], any>({
         path: `/api/Role`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Transfer
+     * @name TransferOptions
+     * @request GET:/api/Transfer/options
+     */
+    transferOptions: (params: RequestParams = {}) =>
+      this.request<TransferOptionsDto, any>({
+        path: `/api/Transfer/options`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Transfer
+     * @name TransferSubmit
+     * @request POST:/api/Transfer
+     */
+    transferSubmit: (data: SubmitTransferRequest, params: RequestParams = {}) =>
+      this.request<number, any>({
+        path: `/api/Transfer`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Transfer
+     * @name TransferGetAll
+     * @request GET:/api/Transfer
+     */
+    transferGetAll: (
+      query?: {
+        status?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<TransferRequestDto[], any>({
+        path: `/api/Transfer`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Transfer
+     * @name TransferMine
+     * @request GET:/api/Transfer/mine
+     */
+    transferMine: (params: RequestParams = {}) =>
+      this.request<TransferRequestDto[], any>({
+        path: `/api/Transfer/mine`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Transfer
+     * @name TransferWithdraw
+     * @request POST:/api/Transfer/{id}/withdraw
+     */
+    transferWithdraw: (id: number, params: RequestParams = {}) =>
+      this.request<StatusDto, any>({
+        path: `/api/Transfer/${id}/withdraw`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Transfer
+     * @name TransferApprove
+     * @request POST:/api/Transfer/{id}/approve
+     */
+    transferApprove: (
+      id: number,
+      data: ApproveTransferRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/Transfer/${id}/approve`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Transfer
+     * @name TransferReject
+     * @request POST:/api/Transfer/{id}/reject
+     */
+    transferReject: (
+      id: number,
+      data: DecideRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/Transfer/${id}/reject`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

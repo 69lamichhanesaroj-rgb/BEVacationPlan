@@ -44,7 +44,6 @@ builder.Services.AddScoped<SeedHolidayRule>();
 builder.Services.AddScoped<LedgerService>();
 builder.Services.AddScoped<HolidayRequestService>();
 builder.Services.AddScoped<NonWorkingDayService>();
-builder.Services.AddHttpClient<PublicHolidayClient>();
 builder.Services.AddScoped<TransferService>();
 builder.Services.AddScoped<CalendarService>();
 
@@ -83,7 +82,8 @@ builder.Services
 builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApiDocument();
+builder.Services.AddOpenApiDocument(settings =>
+    settings.SchemaSettings.SchemaProcessors.Add(new API.RequiredPropertiesProcessor())); // see RequiredPropertiesProcessor.cs
 
 var app = builder.Build(); // before this line we register the services and this line built the container and is locked, after this we request pipeline on app
 

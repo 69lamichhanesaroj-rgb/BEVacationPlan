@@ -44,8 +44,9 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
         Respond(() => service.Preview(ActorId, request.Account, request.StartDate, request.EndDate));
 
     [HttpPost]
+    [ProducesResponseType<int>(200)]
     public IActionResult Submit([FromBody] SubmitHolidayRequest request) =>
-        Respond(() => new { id = service.Submit(ActorId, request.Account, request.StartDate, request.EndDate, request.Comment) });
+        Respond(() => service.Submit(ActorId, request.Account, request.StartDate, request.EndDate, request.Comment));
 
     [HttpGet("mine")]
     [ProducesResponseType<List<HolidayRequestDto>>(200)]
@@ -53,11 +54,12 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
         Respond(() => service.GetMine(ActorId));
 
     [HttpPost("{id:int}/withdraw")]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult Withdraw(int id) =>
         Respond(() =>
         {
             service.Withdraw(ActorId, id);
-            return new { status = HolidayRequestStatuses.Withdrawn };
+            return new StatusDto(HolidayRequestStatuses.Withdrawn);
         });
 
     // ACCOUNTANT  and SYSTEM OWNER
@@ -70,50 +72,56 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
     
     [HttpPost("{id:int}/approve")]
     [Authorize(Roles = RoleNames.Accountant)]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult Approve(int id, [FromBody] DecideRequest? request) =>
         Respond(() =>
         {
             service.Approve(ActorId, id, request?.Note);
-            return new { status = HolidayRequestStatuses.Approved };
+            return new StatusDto(HolidayRequestStatuses.Approved);
         });
 
     [HttpPost("{id:int}/reject")]
     [Authorize(Roles = RoleNames.Accountant)]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult Reject(int id, [FromBody] DecideRequest request) =>
         Respond(() =>
         {
             service.Reject(ActorId, id, request.Note);
-            return new { status = HolidayRequestStatuses.Rejected };
+            return new StatusDto(HolidayRequestStatuses.Rejected);
         });
     
     
     [HttpPost("{id:int}/cancel-request")]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult RequestCancellation(int id, [FromBody] CancellationReasonRequest request) =>
         Respond(() =>
         {
             service.RequestCancellation(ActorId, id, request.Reason);
-            return new { status = HolidayRequestStatuses.CancellationRequested };
+            return new StatusDto(HolidayRequestStatuses.CancellationRequested);
         });
 
     [HttpPost("{id:int}/approve-cancellation")]
     [Authorize(Roles = RoleNames.Accountant)]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult ApproveCancellation(int id, [FromBody] DecideRequest? request) =>
         Respond(() =>
         {
             service.ApproveCancellation(ActorId, id, request?.Note);
-            return new { status = HolidayRequestStatuses.Cancelled };
+            return new StatusDto(HolidayRequestStatuses.Cancelled);
         });
 
     [HttpPost("{id:int}/deny-cancellation")]
     [Authorize(Roles = RoleNames.Accountant)]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult DenyCancellation(int id, [FromBody] DecideRequest request) =>
         Respond(() =>
         {
             service.DenyCancellation(ActorId, id, request.Note);
-            return new { status = HolidayRequestStatuses.Approved };
+            return new StatusDto(HolidayRequestStatuses.Approved);
         });
 
     [HttpGet("{id:int}/events")]
+    [ProducesResponseType<List<RequestEventDto>>(200)]
     public IActionResult Events(int id)
     {
         var seeAll = User.IsInRole(RoleNames.Accountant) || User.IsInRole(RoleNames.SystemOwner);
@@ -123,6 +131,7 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
     
     
     [HttpGet("outlook")]
+    [ProducesResponseType<OutlookDto>(200)]
     public IActionResult Outlook([FromQuery] string account, [FromQuery] DateOnly? start) =>
         start is null
             ? BadRequest(new { message = "start is required, for example start=2027-02-01." })
