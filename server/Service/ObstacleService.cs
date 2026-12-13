@@ -15,7 +15,8 @@ public static class ObstacleTypes
 }
 
 // Holiday obstacles (05.11 §§ 19, 21): the employee reports them, the accountant decides.
-public class ObstacleService(AppDataConnection db, LedgerService ledger, NonWorkingDayService nonWorkingDays)
+public class ObstacleService(AppDataConnection db, LedgerService ledger, NonWorkingDayService nonWorkingDays,
+    ChangeLogService changeLog)
 {
     // Employee
 
@@ -62,7 +63,11 @@ public class ObstacleService(AppDataConnection db, LedgerService ledger, NonWork
             Status = HolidayRequestStatuses.Pending,
             CreatedAtUtc = DateTime.UtcNow
         };
+
+        using var transaction = db.BeginTransaction();
         db.Insert(obstacle);
+        Log(userId, obstacle, "reported");
+        transaction.Commit();
         return obstacle.Id;
     }
 
@@ -142,6 +147,7 @@ public class ObstacleService(AppDataConnection db, LedgerService ledger, NonWork
         obstacle.DecidedAtUtc = DateTime.UtcNow;
         obstacle.DecisionNote = CleanNote(note);
         db.Update(obstacle);
+        Log(accountantUserId, obstacle, "approved");
 
         transaction.Commit();
     }
@@ -158,11 +164,14 @@ public class ObstacleService(AppDataConnection db, LedgerService ledger, NonWork
             throw new InvalidOperationException(
                 $"Only pending obstacles can be rejected. This one is {obstacle.Status.ToLowerInvariant()}.");
 
+        using var transaction = db.BeginTransaction();
         obstacle.Status = HolidayRequestStatuses.Rejected;
         obstacle.DecidedByUserId = accountantUserId;
         obstacle.DecidedAtUtc = DateTime.UtcNow;
         obstacle.DecisionNote = note.Trim();
         db.Update(obstacle);                         // the ledger is NOT touched
+        Log(accountantUserId, obstacle, "rejected");
+        transaction.Commit();
     }
 
     // helper methods
@@ -182,6 +191,13 @@ public class ObstacleService(AppDataConnection db, LedgerService ledger, NonWork
         }
 
         return (int)Math.Round(minutes / 60m * 100, MidpointRounding.AwayFromZero);
+    }
+
+    private void Log(Guid byUserId, Obstacle obstacle, string what)
+    {
+        var name = db.Employees.Single(e => e.Id == obstacle.EmployeeId).FullName;
+        changeLog.Add(byUserId,
+            $"Obstacle of {name} ({obstacle.Type}, {obstacle.FromDate:yyyy-MM-dd} to {obstacle.ToDate:yyyy-MM-dd}): {what}");
     }
 
     private static string? CleanNote(string? note) =>
