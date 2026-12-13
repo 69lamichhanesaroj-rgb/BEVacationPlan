@@ -159,10 +159,10 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         var weekday = ((int)date.DayOfWeek + 6) % 7 + 1; // .NET's DayOfWeek is Sunday = 0, Monday = 1 ... Saturday = 6
         
         var row = rows.FirstOrDefault(r => r.ValidFrom == version && r.Weekday == weekday);
-        
+        if (row == null)
+            return 0; // no row means day off or weekend
 
-        // Sum the minutes for that version.
-        return rows.Where(r => r.ValidFrom == version).Sum(r => r.EndMinutes - r.StartMinutes); // no row means day off or weekend
+        return row.EndMinutes - row.StartMinutes;
     }
 
 }
