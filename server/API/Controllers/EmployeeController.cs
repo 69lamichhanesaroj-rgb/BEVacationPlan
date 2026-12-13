@@ -84,4 +84,35 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
             return Conflict(new { message = ex.Message });
         }
     }
+
+    // All schedule versions of all employees (the full history)
+    [HttpGet("schedules")]
+    [Authorize(Roles = RoleNames.SystemOwner)]
+    public List<WorkScheduleDto> GetSchedules()
+    {
+        return employeeService.GetSchedules();
+    }
+
+    [HttpPost("{id:guid}/schedules")]
+    [Authorize(Roles = RoleNames.SystemOwner)]
+    public IActionResult AddSchedule(Guid id, [FromBody] AddScheduleRequest request)
+    {
+        try
+        {
+            employeeService.AddSchedule(id, request);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
 }

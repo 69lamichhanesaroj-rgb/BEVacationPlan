@@ -42,6 +42,12 @@ public record UpdateEmployeeRequest(
     [Required, MinLength(2)] string FullName,
     [Required, EmailAddress] string Email);
 
+// One version of an employee's work schedule. Days always has Monday to Friday (weekday 1-5), From/To null = day off.
+public record WorkScheduleDto(Guid EmployeeId, DateOnly ValidFrom, List<WorkDayDto> Days);
+
+// A new schedule version. ValidFrom must be a Monday, the old versions are kept as history.
+public record AddScheduleRequest(DateOnly ValidFrom, [Required] List<WorkDayDto> Days);
+
 public record HolidayRuleDto(Guid Id, string Key, string Value, DateOnly EffectiveFrom, Guid? CreatedByUserId, DateTime CreatedAtUtc);
 
 public record AddHolidayRuleRequest([Required] string Key, [Required] string Value, DateOnly EffectiveFrom);
