@@ -32,7 +32,7 @@ public class UserController(UserService userService, RoleService roleService) : 
 
         try
         {
-            userService.CreateUser(request.Email, request.RoleId, request.Password);
+            userService.CreateUser(request.Email, request.RoleId, request.Password, ActorId);
             return NoContent(); 
         }
         catch (InvalidOperationException ex)
@@ -55,7 +55,7 @@ public class UserController(UserService userService, RoleService roleService) : 
 
         try
         {
-            userService.UpdateUser(id, request.Email, request.RoleId, request.Password);
+            userService.UpdateUser(id, request.Email, request.RoleId, request.Password, ActorId);
             return NoContent();
         }
         catch (InvalidOperationException ex)
@@ -75,7 +75,7 @@ public class UserController(UserService userService, RoleService roleService) : 
 
         try
         {
-            userService.DeleteUser(id);
+            userService.DeleteUser(id, ActorId);
             return NoContent();
         }
         catch (InvalidOperationException ex)

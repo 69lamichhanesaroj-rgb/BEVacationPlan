@@ -89,7 +89,7 @@ public class NonWorkingDayController(NonWorkingDayService service) : ControllerB
     {
         try
         {
-            service.RemoveCompanyDay(id);
+            service.RemoveCompanyDay(id, ActorId);
             return NoContent();
         }
         catch (KeyNotFoundException ex)

@@ -5,7 +5,7 @@ using Service.Security;
 
 namespace Service;
 
-public class UserService(AppDataConnection db, HashingPassword hp)
+public class UserService(AppDataConnection db, HashingPassword hp, ChangeLogService changeLog)
 {
     public List<UserDto> GetUsers()
     {
@@ -35,7 +35,7 @@ public class UserService(AppDataConnection db, HashingPassword hp)
     }
 
     // Returns the new user's id. EmployeeService needs it.
-    public Guid CreateUser(string email, Guid roleId, string password)
+    public Guid CreateUser(string email, Guid roleId, string password, Guid actorUserId)
     {
         email = email.Trim().ToLowerInvariant();
         if (db.Users.Any(u => u.Email == email))
@@ -52,10 +52,13 @@ public class UserService(AppDataConnection db, HashingPassword hp)
             PasswordSalt = result.Salt
         };
         db.Insert(row);
+
+        var roleName = db.Roles.Single(r => r.Id == roleId).RoleName;
+        changeLog.Add(actorUserId, $"User {email} created ({roleName})");
         return row.Id;
     }
 
-    public void UpdateUser(Guid id, string email, Guid roleId, string? password)
+    public void UpdateUser(Guid id, string email, Guid roleId, string? password, Guid actorUserId)
     {
         var user = db.Users.SingleOrDefault(u => u.Id == id)
                    ?? throw new InvalidOperationException("User not found.");
@@ -66,6 +69,7 @@ public class UserService(AppDataConnection db, HashingPassword hp)
 
         EnsureRoleIsFree(roleId, id);
 
+        var oldEmail = user.Email;
         user.Email = email;
         user.RoleId = roleId;
 
@@ -76,10 +80,16 @@ public class UserService(AppDataConnection db, HashingPassword hp)
             user.PasswordSalt = hash.Salt;
         }
 
+        using var transaction = db.BeginTransaction();
         db.Update(user);
+
+        var roleName = db.Roles.Single(r => r.Id == roleId).RoleName;
+        var passwordText = string.IsNullOrEmpty(password) ? "" : ", new password";
+        changeLog.Add(actorUserId, $"User {oldEmail} updated: email {email}, role {roleName}{passwordText}");
+        transaction.Commit();
     }
 
-    public void DeleteUser(Guid id)
+    public void DeleteUser(Guid id, Guid actorUserId)
     {
         var user = db.Users.SingleOrDefault(u => u.Id == id)
                    ?? throw new InvalidOperationException("User not found.");
@@ -94,6 +104,9 @@ public class UserService(AppDataConnection db, HashingPassword hp)
         if (role.RoleName != RoleNames.Employee)
             throw new InvalidOperationException($"The {role.RoleName} account cannot be deleted. Change its email instead.");
 
+        using var transaction = db.BeginTransaction();
         db.Delete(user);
+        changeLog.Add(actorUserId, $"User {user.Email} deleted");
+        transaction.Commit();
     }
 }

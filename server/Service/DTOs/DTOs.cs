@@ -121,3 +121,6 @@ public record ReportObstacleRequest(Guid HolidayRequestId, [Required] string Typ
 public record ObstacleDto(Guid Id, Guid HolidayRequestId, Guid EmployeeId, string EmployeeName, string Type,
     DateOnly FromDate, DateOnly ToDate, decimal Hours, string DocumentationReference, string Status,
     DateTime CreatedAtUtc, string? DecisionNote, DateTime? DecidedAtUtc);
+
+// By is the email of who did it, or "System"
+public record ChangeLogEntryDto(Guid Id, DateTime AtUtc, string By, string Text);

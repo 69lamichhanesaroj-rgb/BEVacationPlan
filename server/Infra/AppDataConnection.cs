@@ -1,4 +1,4 @@
-﻿namespace Infra;
+namespace Infra;
 
 using LinqToDB;
 using LinqToDB.Data;
@@ -26,5 +26,7 @@ public class AppDataConnection(DataOptions options) : DataConnection(options)
     public ITable<TransferRequest> TransferRequests => this.GetTable<TransferRequest>();
     
     public ITable<Obstacle> Obstacles => this.GetTable<Obstacle>();
+    
+    public ITable<ChangeLogEntry> ChangeLog => this.GetTable<ChangeLogEntry>();
     
 }

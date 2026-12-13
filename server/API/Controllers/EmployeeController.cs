@@ -14,8 +14,10 @@ namespace API.Controllers;
 [Authorize]
 public class EmployeeController(EmployeeService employeeService) : ControllerBase
 {
-    
-    
+    private Guid ActorId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+        ? id
+        : throw new UnauthorizedAccessException("User ID not found in token.");
+
     [HttpGet]
     [Authorize(Roles = $"{RoleNames.SystemOwner},{RoleNames.Accountant}")]
     public List<EmployeeDto> GetEmployees()
@@ -30,7 +32,7 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
     {
         try
         {
-            var id = employeeService.CreateEmployee(request);
+            var id = employeeService.CreateEmployee(request, ActorId);
             return Ok(id);
         }
         catch (ArgumentException ex)
@@ -49,7 +51,7 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
     {
         try
         {
-            employeeService.DeactivateEmployee(id, request.EndDate);
+            employeeService.DeactivateEmployee(id, request.EndDate, ActorId);
             return NoContent();
         }
         catch (KeyNotFoundException ex)
@@ -72,7 +74,7 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
     {
         try
         {
-            employeeService.UpdateEmployee(id, request);
+            employeeService.UpdateEmployee(id, request, ActorId);
             return NoContent();
         }
         catch (KeyNotFoundException ex)
@@ -99,7 +101,7 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
     {
         try
         {
-            employeeService.AddSchedule(id, request);
+            employeeService.AddSchedule(id, request, ActorId);
             return NoContent();
         }
         catch (KeyNotFoundException ex)
