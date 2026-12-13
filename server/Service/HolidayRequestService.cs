@@ -284,6 +284,10 @@ public void RequestCancellation(Guid userId, Guid requestId, string reason)
     if (request.StartDate <= Today)
         throw new InvalidOperationException("This holiday has already started or been used, so it cannot be cancelled.");
 
+    // An approved obstacle has already rebooked this holiday in the ledger
+    if (db.Obstacles.Any(o => o.HolidayRequestId == request.Id && o.Status == HolidayRequestStatuses.Approved))
+        throw new InvalidOperationException("This holiday has an approved obstacle, so it cannot be cancelled.");
+
     using var transaction = db.BeginTransaction();
 
     request.Status = HolidayRequestStatuses.CancellationRequested;

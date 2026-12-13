@@ -1445,6 +1445,48 @@ export class Api<
     /**
      * No description
      *
+     * @tags Obstacle
+     * @name ObstacleApprove
+     * @request POST:/api/Obstacle/{id}/approve
+     */
+    obstacleApprove: (
+      id: string,
+      data: DecideRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/Obstacle/${id}/approve`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Obstacle
+     * @name ObstacleReject
+     * @request POST:/api/Obstacle/{id}/reject
+     */
+    obstacleReject: (
+      id: string,
+      data: DecideRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<StatusDto, any>({
+        path: `/api/Obstacle/${id}/reject`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags Role
      * @name RoleGetRoles
      * @request GET:/api/Role

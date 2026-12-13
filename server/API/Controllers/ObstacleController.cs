@@ -56,4 +56,24 @@ public class ObstacleController(ObstacleService service) : ControllerBase
     {
         return service.GetAll();
     }
+
+    [HttpPost("{id:guid}/approve")]
+    [Authorize(Roles = RoleNames.Accountant)]
+    [ProducesResponseType<StatusDto>(200)]
+    public IActionResult Approve(Guid id, [FromBody] DecideRequest? request) =>
+        Respond(() =>
+        {
+            service.Approve(ActorId, id, request?.Note);
+            return new StatusDto(HolidayRequestStatuses.Approved);
+        });
+
+    [HttpPost("{id:guid}/reject")]
+    [Authorize(Roles = RoleNames.Accountant)]
+    [ProducesResponseType<StatusDto>(200)]
+    public IActionResult Reject(Guid id, [FromBody] DecideRequest request) =>
+        Respond(() =>
+        {
+            service.Reject(ActorId, id, request.Note);
+            return new StatusDto(HolidayRequestStatuses.Rejected);
+        });
 }
