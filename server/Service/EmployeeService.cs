@@ -51,6 +51,28 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         return employeeId;
     }
 
+    // Admin changes the name or the email (the email is stored on the login).
+    public void UpdateEmployee(Guid employeeId, UpdateEmployeeRequest request)
+    {
+        var employee = db.Employees.SingleOrDefault(e => e.Id == employeeId)
+                       ?? throw new KeyNotFoundException("Employee not found.");
+        var user = db.Users.Single(u => u.Id == employee.UserId);
+
+        var email = request.Email.Trim().ToLowerInvariant();
+        if (db.Users.Any(u => u.Email == email && u.Id != user.Id))
+            throw new InvalidOperationException("Email already exists.");
+
+        using var transaction = db.BeginTransaction();
+
+        employee.FullName = request.FullName.Trim();
+        db.Update(employee);
+
+        user.Email = email;
+        db.Update(user);
+
+        transaction.Commit();
+    }
+
     public List<EmployeeDto> GetEmployees()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);

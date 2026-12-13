@@ -38,6 +38,10 @@ public record EmployeeDto(Guid Id,Guid UserId, string Email, string FullName, Da
 
 public record DeactivateEmployeeRequest(DateOnly EndDate); // this is a soft delete pattern the record is kept for history
 
+public record UpdateEmployeeRequest(
+    [Required, MinLength(2)] string FullName,
+    [Required, EmailAddress] string Email);
+
 public record HolidayRuleDto(Guid Id, string Key, string Value, DateOnly EffectiveFrom, Guid? CreatedByUserId, DateTime CreatedAtUtc);
 
 public record AddHolidayRuleRequest([Required] string Key, [Required] string Value, DateOnly EffectiveFrom);

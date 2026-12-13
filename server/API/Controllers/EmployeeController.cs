@@ -65,6 +65,23 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
             return Conflict(new { message = ex.Message });
         }
     }
-    
-   
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Roles = RoleNames.SystemOwner)]
+    public IActionResult UpdateEmployee(Guid id, [FromBody] UpdateEmployeeRequest request)
+    {
+        try
+        {
+            employeeService.UpdateEmployee(id, request);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
 }

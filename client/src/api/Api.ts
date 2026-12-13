@@ -95,6 +95,11 @@ export interface DeactivateEmployeeRequest {
   endDate: string;
 }
 
+export interface UpdateEmployeeRequest {
+  fullName: string;
+  email: string;
+}
+
 export interface RequestPreviewDto {
   account: string;
   /** @format date */
@@ -728,6 +733,26 @@ export class Api<
       this.request<Blob, any>({
         path: `/api/Employee/${id}/deactivate`,
         method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Employee
+     * @name EmployeeUpdateEmployee
+     * @request PUT:/api/Employee/{id}
+     */
+    employeeUpdateEmployee: (
+      id: string,
+      data: UpdateEmployeeRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<Blob, any>({
+        path: `/api/Employee/${id}`,
+        method: "PUT",
         body: data,
         type: ContentType.Json,
         ...params,
