@@ -1,42 +1,75 @@
-import { useState } from "react";
-import type { Account } from "@/Types";
-import { createTransfer } from "@/api/FakeApi";
+import { useEffect, useState } from "react";
+import { accountName } from "@/Types";
+import type { TransferOptionsDto } from "@/api/Api";
+import { api, errorMessage } from "@/api/client";
 
 type Props = { onClose: () => void; onSaved: () => void };
 
 export function TransferModal({ onClose, onSaved }: Props) {
-    const [account, setAccount] = useState<Account>("Week15");
+    // The backend says which periods can be transferred right now, and how much
+    const [options, setOptions] = useState<TransferOptionsDto | null>(null);
+    const [selected, setSelected] = useState(0);
     const [hours, setHours] = useState(0);
     const [error, setError] = useState<string | null>(null);
 
+    useEffect(() => {
+        api.transferOptions().then(setOptions);
+    }, []);
+
+    const option = options?.options[selected];
+
     async function submit() {
+        if (!option) return;
         if (hours <= 0) {
             setError("Enter the number of hours to transfer.");
             return;
         }
-        await createTransfer(account, hours);
-        onSaved();
-        onClose();
+        try {
+            await api.transferSubmit({ account: option.account, sourceExpiresOn: option.sourceExpiresOn, hours });
+            onSaved();
+            onClose();
+        } catch (e) {
+            setError(await errorMessage(e));
+        }
     }
 
     return (
         <div className="modal">
             <div className="modal-box">
                 <h3>Request transfer</h3>
-                <label>
-                    Account{" "}
-                    <select value={account} onChange={(e) => setAccount(e.target.value as Account)}>
-                        <option value="Week15">Weeks 1–5</option>
-                        <option value="Week6">Week 6</option>
-                    </select>
-                </label>
-                <label>
-                    Hours <input type="number" min="0" step="0.01" value={hours} onChange={(e) => setHours(Number(e.target.value))} />
-                </label>
-                <p>At most 1 week of unused holiday can be moved to the next period. The accountant approves or rejects it.</p>
+
+                {!options && <p className="hint">Loading…</p>}
+                {options && !options.enabled && <p>{options.message}</p>}
+                {options && options.enabled && options.options.length === 0 && (
+                    <p>There is nothing you can transfer right now.</p>
+                )}
+
+                {option && (
+                    <>
+                        <label>
+                            From{" "}
+                            <select value={selected} onChange={(e) => setSelected(Number(e.target.value))}>
+                                {options!.options.map((o, index) => (
+                                    <option key={index} value={index}>
+                                        {accountName(o.account)}, period ending {o.sourceExpiresOn}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label>
+                            Hours (at most {option.maxTransferableHours}){" "}
+                            <input type="number" min="0" step="0.01" value={hours} onChange={(e) => setHours(Number(e.target.value))} />
+                        </label>
+                        <p>
+                            The hours will then expire on {option.newExpiresOn} instead. Request it before {option.deadline}.
+                            The accountant approves it with a written agreement.
+                        </p>
+                    </>
+                )}
+
                 {error && <p className="error">{error}</p>}
                 <div className="modal-actions">
-                    <button className="btn btn-primary" onClick={submit}>Submit</button>
+                    {option && <button className="btn btn-primary" onClick={submit}>Submit</button>}
                     <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
                 </div>
             </div>

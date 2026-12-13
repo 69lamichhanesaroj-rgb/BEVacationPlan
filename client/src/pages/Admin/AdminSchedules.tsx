@@ -1,20 +1,21 @@
 import { useState } from "react";
-import { workDayText, type Employee, type WorkSchedule } from "@/Types";
+import { workDayText } from "@/Types";
+import type { EmployeeDto, WorkScheduleDto } from "@/api/Api";
 import { ScheduleModal } from "@/components/Admin/ScheduleModal";
 
 // schedules = all versions for all employees, oldest first
-type Props = { employees: Employee[]; schedules: WorkSchedule[]; onSaved: () => void };
+type Props = { employees: EmployeeDto[]; schedules: WorkScheduleDto[]; onSaved: () => void };
 
 export function AdminSchedules({ employees, schedules, onSaved }: Props) {
-    const [scheduleFor, setScheduleFor] = useState<Employee | null>(null);
+    const [scheduleFor, setScheduleFor] = useState<EmployeeDto | null>(null);
     const today = new Date().toISOString().slice(0, 10);
 
-    function historyFor(employee: Employee): WorkSchedule[] {
+    function historyFor(employee: EmployeeDto): WorkScheduleDto[] {
         return schedules.filter((s) => s.employeeId === employee.id);
     }
-    
-    function currentFor(employee: Employee): WorkSchedule | undefined {
-        const started = historyFor(employee).filter((s) => s.effectiveFrom <= today);
+
+    function currentFor(employee: EmployeeDto): WorkScheduleDto | undefined {
+        const started = historyFor(employee).filter((s) => s.validFrom <= today);
         return started[started.length - 1];
     }
 
@@ -46,13 +47,13 @@ export function AdminSchedules({ employees, schedules, onSaved }: Props) {
                         const schedule = currentFor(employee);
                         return (
                             <tr key={employee.id}>
-                                <td>{employee.name}</td>
+                                <td>{employee.fullName}</td>
                                 <td>{workDayText(schedule?.days[0])}</td>
                                 <td>{workDayText(schedule?.days[1])}</td>
                                 <td>{workDayText(schedule?.days[2])}</td>
                                 <td>{workDayText(schedule?.days[3])}</td>
                                 <td>{workDayText(schedule?.days[4])}</td>
-                                <td>{schedule ? schedule.effectiveFrom : "—"}</td>
+                                <td>{schedule ? schedule.validFrom : "—"}</td>
                                 <td>
                                     <button className="btn btn-outline btn-sm" onClick={() => setScheduleFor(employee)}>
                                         History / new version

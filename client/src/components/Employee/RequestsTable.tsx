@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ObstacleModal } from "@/components/Employee/ObstacleModal";
 import { accountName, type HolidayRequest } from "@/Types";
-import { requestCancellation } from "@/api/FakeApi";
 import { api, errorMessage } from "@/api/client";
 
 type Props = { requests: HolidayRequest[]; onSaved: () => void };
@@ -16,8 +15,11 @@ export function RequestsTable({ requests, onSaved }: Props) {
     }
 
     async function cancel(request: HolidayRequest) {
+        const reason = prompt("Why do you want to cancel this holiday?");
+        if (!reason) return; // the employee pressed Cancel or wrote nothing
+
         try {
-            await requestCancellation(request.id);
+            await api.holidayRequestRequestCancellation(request.id, { reason });
             onSaved();
         } catch (e) {
             alert(await errorMessage(e));

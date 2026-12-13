@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { WorkDay } from "@/Types";
+import { toWorkDayDtos, type WorkDay } from "@/Types";
 import { api, errorMessage } from "@/api/client";
 import { ScheduleFields } from "@/components/Admin/ScheduleFields";
 
@@ -26,15 +26,9 @@ export function EmployeeModal({ onClose, onSaved }: Props) {
             setError("Name, email, password and start date are required.");
             return;
         }
-        
-        const workDays = days.map((day, index) => ({
-            weekday: index + 1,
-            from: day.from === "" ? null : day.from,
-            to: day.to === "" ? null : day.to,
-        }));
 
         try {
-            await api.employeeCreateEmployee({ fullName: name, email, password, hireDate, days: workDays });
+            await api.employeeCreateEmployee({ fullName: name, email, password, hireDate, days: toWorkDayDtos(days) });
             onSaved();
             onClose();
         } catch (e) {

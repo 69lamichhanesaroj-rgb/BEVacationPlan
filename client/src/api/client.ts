@@ -1,5 +1,5 @@
-import { Api } from "@/api/Api";
-import type { Role, User } from "@/Types";
+import { Api, type CalendarDayDto } from "@/api/Api";
+import type { Absence, Role, User } from "@/Types";
 
 // The logged in user and their token are kept in localStorage, so a page reload keeps you logged in.
 
@@ -61,4 +61,24 @@ export async function errorMessage(e: any): Promise<string> {
         }
     }
     return e?.message ?? "Something went wrong, please try again.";
+}
+
+// Everyone's holiday for the calendar, from the start of this month and one year ahead
+// (the backend gives at most a year at a time). Days has how many people are present/absent each day.
+export async function loadCalendar(): Promise<{ absences: Absence[]; days: CalendarDayDto[] }> {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const from = `${now.getFullYear()}-${month}-01`;
+    const lastDay = new Date(now.getFullYear() + 1, now.getMonth(), 0); // the day before the same month next year
+    const to = `${lastDay.getFullYear()}-${String(lastDay.getMonth() + 1).padStart(2, "0")}-${String(lastDay.getDate()).padStart(2, "0")}`;
+
+    const calendar = await api.calendarGet({ from, to });
+
+    const absences: Absence[] = [];
+    for (const employee of calendar.employees) {
+        for (const period of employee.periods) {
+            absences.push({ employeeName: employee.name, startDate: period.startDate, endDate: period.endDate, status: period.status });
+        }
+    }
+    return { absences, days: calendar.days };
 }

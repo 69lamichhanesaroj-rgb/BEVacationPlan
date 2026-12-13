@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { accountName, type HolidayRequest, type TransferRequest } from "@/Types";
-import type { BalanceLineDto } from "@/api/Api";
+import type { BalanceLineDto, ObstacleDto } from "@/api/Api";
 import { api } from "@/api/client";
 import { BalanceCards } from "@/components/Employee/BalanceCards";
 import { RequestsTable } from "@/components/Employee/RequestsTable";
 import { TransferModal } from "@/components/Employee/TransferModal";
 
-type Props = { requests: HolidayRequest[]; transfers: TransferRequest[]; onSaved: () => void };
+type Props = { requests: HolidayRequest[]; transfers: TransferRequest[]; obstacles: ObstacleDto[]; onSaved: () => void };
 
-export function EmployeeDashboard({ requests, transfers, onSaved }: Props) {
+export function EmployeeDashboard({ requests, transfers, obstacles, onSaved }: Props) {
     const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
     const [balances, setBalances] = useState<BalanceLineDto[]>([]);
     const [showTransfer, setShowTransfer] = useState(false);
@@ -21,7 +21,7 @@ export function EmployeeDashboard({ requests, transfers, onSaved }: Props) {
 
     useEffect(() => {
         loadBalances();
-    }, [date]);
+    }, [date, requests, obstacles]);
 
     return (
         <>
@@ -41,6 +41,37 @@ export function EmployeeDashboard({ requests, transfers, onSaved }: Props) {
 
             <div className="section-head">
                 <div>
+                    <h3>Illness and other obstacles</h3>
+                    <p className="hint">When the accountant approves, the hours of these days come back to your balance.</p>
+                </div>
+            </div>
+            <div className="table-wrap">
+                <table className="table">
+                    <thead>
+                    <tr>
+                        <th>Dates</th>
+                        <th>Type</th>
+                        <th>Hours</th>
+                        <th>Status</th>
+                        <th>Note</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {obstacles.map((o) => (
+                        <tr key={o.id}>
+                            <td>{o.fromDate}–{o.toDate}</td>
+                            <td>{o.type}</td>
+                            <td>{o.hours.toFixed(2)}</td>
+                            <td>{o.status}</td>
+                            <td>{o.decisionNote}</td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="section-head">
+                <div>
                     <h3>Transfer requests</h3>
                     <p className="hint">Move up to 1 week of unused holiday to the next period.</p>
                 </div>
@@ -51,18 +82,20 @@ export function EmployeeDashboard({ requests, transfers, onSaved }: Props) {
                     <thead>
                     <tr>
                         <th>Account</th>
+                        <th>From period ending</th>
                         <th>Hours</th>
                         <th>Status</th>
-                        <th>Comment</th>
+                        <th>Note</th>
                     </tr>
                     </thead>
                     <tbody>
                     {transfers.map((t) => (
                         <tr key={t.id}>
                             <td>{accountName(t.account)}</td>
+                            <td>{t.sourceExpiresOn}</td>
                             <td>{t.hours.toFixed(2)}</td>
                             <td>{t.status}</td>
-                            <td>{t.comment}</td>
+                            <td>{t.decisionNote}</td>
                         </tr>
                     ))}
                     </tbody>
