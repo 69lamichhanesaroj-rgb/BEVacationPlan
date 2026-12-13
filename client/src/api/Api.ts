@@ -310,6 +310,41 @@ export interface AddCompanyDayRequest {
   name: string;
 }
 
+export interface ReportObstacleRequest {
+  /** @format guid */
+  holidayRequestId: string;
+  type: string;
+  /** @format date */
+  fromDate: string;
+  /** @format date */
+  toDate: string;
+  documentationReference: string;
+}
+
+export interface ObstacleDto {
+  /** @format guid */
+  id: string;
+  /** @format guid */
+  holidayRequestId: string;
+  /** @format guid */
+  employeeId: string;
+  employeeName: string;
+  type: string;
+  /** @format date */
+  fromDate: string;
+  /** @format date */
+  toDate: string;
+  /** @format decimal */
+  hours: number;
+  documentationReference: string;
+  status: string;
+  /** @format date-time */
+  createdAtUtc: string;
+  decisionNote?: string | null;
+  /** @format date-time */
+  decidedAtUtc?: string | null;
+}
+
 export interface RoleDto {
   /** @format guid */
   id: string;
@@ -1357,6 +1392,53 @@ export class Api<
       this.request<Blob, any>({
         path: `/api/NonWorkingDay/${id}`,
         method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Obstacle
+     * @name ObstacleReport
+     * @request POST:/api/Obstacle
+     */
+    obstacleReport: (data: ReportObstacleRequest, params: RequestParams = {}) =>
+      this.request<string, any>({
+        path: `/api/Obstacle`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Obstacle
+     * @name ObstacleGetAll
+     * @request GET:/api/Obstacle
+     */
+    obstacleGetAll: (params: RequestParams = {}) =>
+      this.request<ObstacleDto[], any>({
+        path: `/api/Obstacle`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Obstacle
+     * @name ObstacleMine
+     * @request GET:/api/Obstacle/mine
+     */
+    obstacleMine: (params: RequestParams = {}) =>
+      this.request<ObstacleDto[], any>({
+        path: `/api/Obstacle/mine`,
+        method: "GET",
+        format: "json",
         ...params,
       }),
 
