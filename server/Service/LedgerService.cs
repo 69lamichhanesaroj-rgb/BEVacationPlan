@@ -63,7 +63,7 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
     private record NewEntry(string Account, string EntryType, DateOnly EntryDate, int Hundredths, DateOnly? ExpiresOn, string Note);
 
     // One ledger line, saved or calculated, in one simple shape.
-    private record Row(string Account, string EntryType, DateOnly EntryDate, int Hundredths, DateOnly? ExpiresOn, int? RequestId);
+    private record Row(string Account, string EntryType, DateOnly EntryDate, int Hundredths, DateOnly? ExpiresOn, Guid? RequestId);
 
     // All hours with the same expiry date. Remaining and TransferredOut are in hundredths.
     private class Lot
@@ -76,7 +76,7 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
     
-    public int GetEmployeeIdForUser(int userId)
+    public Guid GetEmployeeIdForUser(Guid userId)
     {
         var employee = db.Employees.SingleOrDefault(e => e.UserId == userId)
                        ?? throw new KeyNotFoundException("This login has no employee profile.");
@@ -84,18 +84,18 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
     }
 
     // The statement: every entry, oldest first.
-    public List<LedgerEntryDto> GetEntries(int employeeId)
+    public List<LedgerEntryDto> GetEntries(Guid employeeId)
     {
         var employee = GetEmployee(employeeId);
         BringUpToDate(employee);
 
         return db.LedgerEntries.Where(e => e.EmployeeId == employeeId).ToList()
-            .OrderBy(e => e.EntryDate).ThenBy(e => e.Id)
+            .OrderBy(e => e.EntryDate).ThenBy(e => e.CreatedAtUtc)
             .Select(ToDto).ToList();
     }
 
     // The balance on a date. A date in the future includes months and expiries that have not happened yet.
-    public BalanceDto GetBalance(int employeeId, DateOnly date)
+    public BalanceDto GetBalance(Guid employeeId, DateOnly date)
     {
         var today = Today;
         if (date > today.AddYears(3))
@@ -130,7 +130,7 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
     }
 
     // What expires when, for one employee.
-    public List<ExpiryFlagDto> GetExpiryFlags(int employeeId)
+    public List<ExpiryFlagDto> GetExpiryFlags(Guid employeeId)
     {
         var employee = GetEmployee(employeeId);
         BringUpToDate(employee);
@@ -138,7 +138,7 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
     }
 
     // the hours that have not expired yet, per expiry date. The transfer logic decides what can be moved.
-    public List<OpenLot> GetOpenLots(int employeeId)
+    public List<OpenLot> GetOpenLots(Guid employeeId)
     {
         var employee = GetEmployee(employeeId);
         BringUpToDate(employee);
@@ -189,7 +189,7 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
         return db.LedgerEntries.ToList()
             .Where(e => (e.EntryType == LedgerEntryTypes.PaidOut || e.EntryType == LedgerEntryTypes.Forfeited)
                         && e.EntryDate >= fromDate && e.EntryDate <= toDate)
-            .OrderBy(e => e.EntryDate).ThenBy(e => names[e.EmployeeId]).ThenBy(e => e.Id)
+            .OrderBy(e => e.EntryDate).ThenBy(e => names[e.EmployeeId]).ThenBy(e => e.CreatedAtUtc)
             .Select(e => new SettlementDto(e.EmployeeId, names[e.EmployeeId], e.Account, e.EntryType,
                 e.EntryDate, -e.Hundredths / 100m, e.Note))
             .ToList();
@@ -494,7 +494,7 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
     }
     
     // helper methods
-    private List<Row> LoadRows(int employeeId) =>
+    private List<Row> LoadRows(Guid employeeId) =>
         db.LedgerEntries.Where(e => e.EmployeeId == employeeId).ToList()
             .Select(e => new Row(e.Account, e.EntryType, e.EntryDate, e.Hundredths, e.ExpiresOn, e.RequestId))
             .ToList();
@@ -530,7 +530,7 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
 
     private static string Fmt(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    private Employee GetEmployee(int employeeId) =>
+    private Employee GetEmployee(Guid employeeId) =>
         db.Employees.SingleOrDefault(e => e.Id == employeeId)
         ?? throw new KeyNotFoundException("Employee not found.");
 

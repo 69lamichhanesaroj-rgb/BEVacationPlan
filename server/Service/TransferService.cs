@@ -10,7 +10,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
     
     // What can I transfer, and how much?
-    public TransferOptionsDto GetOptions(int userId)
+    public TransferOptionsDto GetOptions(Guid userId)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         var today = Today;
@@ -21,7 +21,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
         return new TransferOptionsDto(true, null, BuildOptions(employeeId, today, null));
     }
     
-    public int Submit(int userId, string account, DateOnly sourceExpiresOn, decimal hours, string? comment)
+    public Guid Submit(Guid userId, string account, DateOnly sourceExpiresOn, decimal hours, string? comment)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         var today = Today;
@@ -45,7 +45,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
             throw new InvalidOperationException(
                 $"At most {Fmt(option.MaxTransferableHours)} h can be transferred from that period.");
 
-        return db.InsertWithInt32Identity(new TransferRequest
+        var row = new TransferRequest
         {
             EmployeeId = employeeId,
             Account = account,
@@ -54,10 +54,12 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
             Status = HolidayRequestStatuses.Pending,
             Comment = CleanNote(comment),
             CreatedAtUtc = DateTime.UtcNow
-        });
+        };
+        db.Insert(row);
+        return row.Id;
     }
     
-    public void Withdraw(int userId, int requestId)
+    public void Withdraw(Guid userId, Guid requestId)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
 
@@ -74,7 +76,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
         db.Update(request);
     }
     
-    public List<TransferRequestDto> GetMine(int userId)
+    public List<TransferRequestDto> GetMine(Guid userId)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         return ToDtos(db.TransferRequests.Where(r => r.EmployeeId == employeeId).ToList());
@@ -98,7 +100,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
         return ToDtos(requests);
     }
     
-    public void Approve(int accountantUserId, int requestId, string agreementReference, string? note)
+    public void Approve(Guid accountantUserId, Guid requestId, string agreementReference, string? note)
     {
         if (string.IsNullOrWhiteSpace(agreementReference))
             throw new ArgumentException("A reference to the written agreement is required.");
@@ -168,7 +170,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
         transaction.Commit();
     }
     
-    public void Reject(int accountantUserId, int requestId, string? note)
+    public void Reject(Guid accountantUserId, Guid requestId, string? note)
     {
         if (string.IsNullOrWhiteSpace(note))
             throw new ArgumentException("A reason is required when rejecting a request.");
@@ -190,7 +192,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
      // helper methods
 
     // Which lots may be transferred from today, and how much? excludeRequestId = a request we are approving.
-    private List<TransferOptionDto> BuildOptions(int employeeId, DateOnly today, int? excludeRequestId)
+    private List<TransferOptionDto> BuildOptions(Guid employeeId, DateOnly today, Guid? excludeRequestId)
     {
         var schedule = db.WorkScheduleDays.Where(d => d.EmployeeId == employeeId).ToList();
         var maxDays = rules.GetDecimal(HolidayRuleKeys.TransferMaxDays, today);

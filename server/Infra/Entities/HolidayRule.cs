@@ -6,8 +6,8 @@ namespace Infra.Entities;
 [Table(Name = "HolidayRules")]
 public class HolidayRule
 {
-    [PrimaryKey, Identity]
-    public int Id { get; set; }
+    [PrimaryKey]
+    public Guid Id { get; set; } = Guid.NewGuid();
 
     [Column(Name = "RuleKey"), NotNull]
     public string RuleKey { get; set; } = string.Empty;       // e.g. "Week15.DaysPerMonth"
@@ -19,7 +19,7 @@ public class HolidayRule
     public DateOnly EffectiveFrom { get; set; }
 
     [Column(Name = "CreatedByUserId")]
-    public int? CreatedByUserId { get; set; }                 // null = created by the system (seeding)
+    public Guid? CreatedByUserId { get; set; }                 // null = created by the system (seeding)
 
     [Column(Name = "CreatedAtUtc"), NotNull]
     public DateTime CreatedAtUtc { get; set; }

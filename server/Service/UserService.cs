@@ -14,7 +14,7 @@ public class UserService(AppDataConnection db, HashingPassword hp)
                 select new UserDto(u.Id, u.Email, r.RoleName)).ToList();
     }
 
-    public UserDto? GetUser(int id)
+    public UserDto? GetUser(Guid id)
     {
         return (from u in db.Users
                 join r in db.Roles on u.RoleId equals r.Id
@@ -24,7 +24,7 @@ public class UserService(AppDataConnection db, HashingPassword hp)
 
     // NEW (was missing from Step 7): only ONE accountant and ONE system owner may exist.
     // exceptUserId = the user we are saving, so the current holder can keep their own role.
-    private void EnsureRoleIsFree(int roleId, int exceptUserId)
+    private void EnsureRoleIsFree(Guid roleId, Guid exceptUserId)
     {
         var role = db.Roles.Single(r => r.Id == roleId);
         if (role.RoleName == RoleNames.Employee)
@@ -34,28 +34,28 @@ public class UserService(AppDataConnection db, HashingPassword hp)
             throw new InvalidOperationException($"There can only be one {role.RoleName}.");
     }
 
-    // FIX: returns the new user's id (int instead of void). EmployeeService needs it.
-    public int CreateUser(string email, int roleId, string password)
+    // Returns the new user's id. EmployeeService needs it.
+    public Guid CreateUser(string email, Guid roleId, string password)
     {
         email = email.Trim().ToLowerInvariant();
         if (db.Users.Any(u => u.Email == email))
             throw new InvalidOperationException("Email already exists.");
 
-        EnsureRoleIsFree(roleId, 0);   // 0 = nobody to ignore, ids start at 1
+        EnsureRoleIsFree(roleId, Guid.Empty);   // Guid.Empty = nobody to ignore
 
         var result = hp.HashAndSaltPassword(password);
-
-        // InsertWithInt32Identity = insert the row AND give back the id the database assigned
-        return db.InsertWithInt32Identity(new User
+        var row = new User
         {
             Email = email,
             RoleId = roleId,
             PasswordHash = result.Hash,
             PasswordSalt = result.Salt
-        });
+        };
+        db.Insert(row);
+        return row.Id;
     }
 
-    public void UpdateUser(int id, string email, int roleId, string? password)
+    public void UpdateUser(Guid id, string email, Guid roleId, string? password)
     {
         var user = db.Users.SingleOrDefault(u => u.Id == id)
                    ?? throw new InvalidOperationException("User not found.");
@@ -79,7 +79,7 @@ public class UserService(AppDataConnection db, HashingPassword hp)
         db.Update(user);
     }
 
-    public void DeleteUser(int id)
+    public void DeleteUser(Guid id)
     {
         var user = db.Users.SingleOrDefault(u => u.Id == id)
                    ?? throw new InvalidOperationException("User not found.");

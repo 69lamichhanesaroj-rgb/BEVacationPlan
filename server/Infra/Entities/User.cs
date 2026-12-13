@@ -4,8 +4,8 @@ namespace Infra.Entities;
 [Table(Name="Users")]
 public class User
 {
-    [PrimaryKey, Identity]
-    public int Id { get; set; }
+    [PrimaryKey]
+    public Guid Id { get; set; } = Guid.NewGuid();
 
     [Column(Name = "Email"), NotNull]
     public string Email { get; set; }= string.Empty;
@@ -14,7 +14,7 @@ public class User
     public byte[] PasswordHash { get; set; } = Array.Empty<byte>();
 
     [Column(Name = "RoleId"), NotNull]
-    public int RoleId { get; set; }
+    public Guid RoleId { get; set; }
     
     [Column(Name = "PasswordSalt"), NotNull]
     public byte[] PasswordSalt { get; set; } = Array.Empty<byte>();

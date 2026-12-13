@@ -12,7 +12,7 @@ namespace API.Controllers;
 [Authorize] 
 public class NonWorkingDayController(NonWorkingDayService service) : ControllerBase
 {
-    private int ActorId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) // This is the ID of the user making the request, extracted from the JWT token.
+    private Guid ActorId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) // This is the ID of the user making the request, extracted from the JWT token.
         ? id
         : throw new UnauthorizedAccessException("User ID not found in token");
     
@@ -65,7 +65,7 @@ public class NonWorkingDayController(NonWorkingDayService service) : ControllerB
 
     [HttpPost("company")]
     [Authorize(Roles = RoleNames.SystemOwner)]
-    [ProducesResponseType<int>(200)]
+    [ProducesResponseType<Guid>(200)]
     public IActionResult AddCompanyDay([FromBody] AddCompanyDayRequest request)
     {
         try
@@ -83,9 +83,9 @@ public class NonWorkingDayController(NonWorkingDayService service) : ControllerB
         }
         
     }
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Roles = RoleNames.SystemOwner)]
-    public IActionResult RemoveCompanyDay(int id)
+    public IActionResult RemoveCompanyDay(Guid id)
     {
         try
         {

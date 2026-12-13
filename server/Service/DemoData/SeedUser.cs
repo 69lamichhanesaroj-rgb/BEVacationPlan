@@ -39,12 +39,14 @@ public class SeedUser(AppDataConnection db, HashingPassword hp)
 
         var hireDate = new DateOnly(2025, 1, 6); // a Monday, because a schedule must start on a Monday
 
-        var employeeId = db.InsertWithInt32Identity(new Employee
+        var employee = new Employee
         {
             UserId = user.Id,
             FullName = fullName,
             HireDate = hireDate
-        });
+        };
+        db.Insert(employee);
+        var employeeId = employee.Id;
 
         // Mon-Thu 08:00-15:30 (7.5h), Fri 08:00-15:00 (7h), times in minutes
         for (var weekday = 1; weekday <= 5; weekday++)

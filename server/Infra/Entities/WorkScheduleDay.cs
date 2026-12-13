@@ -4,11 +4,11 @@ namespace Infra.Entities;
 [Table(Name = "WorkScheduleDays")]
 public class WorkScheduleDay
 {
-    [PrimaryKey, Identity]
-    public int Id { get; set; }
+    [PrimaryKey]
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     [Column(Name = "EmployeeId"), NotNull]
-    public int EmployeeId { get; set; }
+    public Guid EmployeeId { get; set; }
     
     [Column(Name = "ValidFrom"), NotNull]
     public DateOnly ValidFrom { get; set; }  // Always a Monday

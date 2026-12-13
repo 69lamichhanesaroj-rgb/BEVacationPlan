@@ -31,7 +31,7 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
     
     // public holidays are fetched from the Nager.Date API, and stored in our database.
     // This method is called once a year
-    public async Task<List<NonWorkingDayDto>> ImportPublicHolidaysAsync(int year, int actorUserId)
+    public async Task<List<NonWorkingDayDto>> ImportPublicHolidaysAsync(int year, Guid actorUserId)
     {
         if(year<2020 || year > DateTime.Today.Year + 2) //Years before 2020 are before the new Holiday Act, and a year far in the future isn’t useful.
             throw new ArgumentException("Invalid year. Please specify a year between 2020 and " + (DateTime.Today.Year + 2));
@@ -74,7 +74,7 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
     }
     
     // Company days typed in by the system owner
-    public int AddCompanyDay(DateOnly date, string description, int actorUserId)
+    public Guid AddCompanyDay(DateOnly date, string description, Guid actorUserId)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         if (date <= today)
@@ -91,7 +91,7 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
         
     }
     
-    public void RemoveCompanyDay(int id)
+    public void RemoveCompanyDay(Guid id)
     {
         var day = db.NonWorkingDays.SingleOrDefault(d => d.Id == id)
                   ?? throw new KeyNotFoundException("Non-working day not found.");
@@ -114,16 +114,18 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
     }
     
     // Helper methods
-    private int Insert(DateOnly date, string name, string kind, int actorUserId)
+    private Guid Insert(DateOnly date, string name, string kind, Guid actorUserId)
     {
-        return db.InsertWithInt32Identity(new NonWorkingDay
+        var row = new NonWorkingDay
         {
             Date = date,
             Name = name,
             Kind = kind,
             CreatedByUserId = actorUserId,
             CreatedAtUtc = DateTime.UtcNow
-        });
+        };
+        db.Insert(row);
+        return row.Id;
     }
     
     private static NonWorkingDayDto ToDto(NonWorkingDay d) =>

@@ -30,30 +30,30 @@ function todayIso(): string {
 }
 
 let history: HistoryEntry[] = [
-    { id: 1, date: "2026-01-01", text: "Work schedules created." },
+    { id: "1", date: "2026-01-01", text: "Work schedules created." },
 ];
 let nextHistoryId = 2;
 
 function addHistory(text: string) {
-    history.push({ id: nextHistoryId++, date: todayIso(), text });
+    history.push({ id: String(nextHistoryId++), date: todayIso(), text });
 }
 
 const employees: Employee[] = [
-    { id: 1, name: "user" },
-    { id: 4, name: "maja" },
-    { id: 5, name: "lars" },
-    { id: 6, name: "sofie" },
+    { id: "1", name: "user" },
+    { id: "4", name: "maja" },
+    { id: "5", name: "lars" },
+    { id: "6", name: "sofie" },
 ];
 
 // Colleagues' holidays, shown in the employee calendar
 const requests: HolidayRequest[] = [
-    { id: 3, employeeId: 4, employeeName: "maja", account: "Week15", startDate: "2026-12-21", endDate: "2026-12-23", hours: 22.5, status: "Pending", comment: "", createdAtUtc: "2026-01-01T00:00:00Z" },
-    { id: 4, employeeId: 5, employeeName: "lars", account: "Week6", startDate: "2027-04-01", endDate: "2027-04-02", hours: 15, status: "Approved", comment: "Approved", createdAtUtc: "2026-01-01T00:00:00Z" },
-    { id: 5, employeeId: 6, employeeName: "sofie", account: "Week15", startDate: "2027-06-14", endDate: "2027-06-25", hours: 75, status: "Pending", comment: "", createdAtUtc: "2026-01-01T00:00:00Z" },
+    { id: "3", employeeId: "4", employeeName: "maja", account: "Week15", startDate: "2026-12-21", endDate: "2026-12-23", hours: 22.5, status: "Pending", comment: "", createdAtUtc: "2026-01-01T00:00:00Z" },
+    { id: "4", employeeId: "5", employeeName: "lars", account: "Week6", startDate: "2027-04-01", endDate: "2027-04-02", hours: 15, status: "Approved", comment: "Approved", createdAtUtc: "2026-01-01T00:00:00Z" },
+    { id: "5", employeeId: "6", employeeName: "sofie", account: "Week15", startDate: "2027-06-14", endDate: "2027-06-25", hours: 75, status: "Pending", comment: "", createdAtUtc: "2026-01-01T00:00:00Z" },
 ];
 
 let transfers: TransferRequest[] = [
-    { id: 1, employeeId: 5, employeeName: "lars", account: "Week15", hours: 37, status: "Pending", comment: "" },
+    { id: "1", employeeId: "5", employeeName: "lars", account: "Week15", hours: 37, status: "Pending", comment: "" },
 ];
 let nextTransferId = 2;
 
@@ -68,7 +68,7 @@ function standardWeek(): WorkDay[] {
 }
 
 const schedules: WorkSchedule[] = employees.map((employee, index) => ({
-    id: index + 1,
+    id: String(index + 1),
     employeeId: employee.id,
     effectiveFrom: "2026-01-01",
     days: standardWeek(),
@@ -93,7 +93,7 @@ export async function getSchedules(): Promise<WorkSchedule[]> {
 
 export async function createSchedule(input: WorkScheduleInput): Promise<void> {
     await wait();
-    schedules.push({ id: nextScheduleId++, ...input });
+    schedules.push({ id: String(nextScheduleId++), ...input });
     const employee = employees.find((e) => e.id === input.employeeId);
     addHistory(`Work schedule for ${employee ? employee.name : "employee"} updated from ${input.effectiveFrom}.`);
 }
@@ -104,22 +104,22 @@ export async function getHistory(): Promise<HistoryEntry[]> {
 }
 
 // These work on real requests, which the fake data can't change
-export async function requestCancellation(_id: number): Promise<void> {
+export async function requestCancellation(_id: string): Promise<void> {
     throw new Error(notAvailable);
 }
 
-export async function updateRequest(_id: number, _status: RequestStatus, _comment: string): Promise<void> {
+export async function updateRequest(_id: string, _status: RequestStatus, _comment: string): Promise<void> {
     throw new Error(notAvailable);
 }
 
-export async function reportObstacle(_requestId: number, _type: ObstacleType, _from: string, _to: string, _docRef: string): Promise<void> {
+export async function reportObstacle(_requestId: string, _type: ObstacleType, _from: string, _to: string, _docRef: string): Promise<void> {
     throw new Error(notAvailable);
 }
 
 // The logged in employee is "user" (id 1) in the fake transfers
 export async function getMyTransfers(): Promise<TransferRequest[]> {
     await wait();
-    return transfers.filter((t) => t.employeeId === 1);
+    return transfers.filter((t) => t.employeeId === "1");
 }
 
 export async function getTransfers(): Promise<TransferRequest[]> {
@@ -129,11 +129,11 @@ export async function getTransfers(): Promise<TransferRequest[]> {
 
 export async function createTransfer(account: Account, hours: number): Promise<void> {
     await wait();
-    transfers.push({ id: nextTransferId++, employeeId: 1, employeeName: "user", account, hours, status: "Pending", comment: "" });
+    transfers.push({ id: String(nextTransferId++), employeeId: "1", employeeName: "user", account, hours, status: "Pending", comment: "" });
     addHistory(`user asked to transfer ${hours}h to the next period.`);
 }
 
-export async function updateTransfer(id: number, status: "Approved" | "Rejected", comment: string): Promise<void> {
+export async function updateTransfer(id: string, status: "Approved" | "Rejected", comment: string): Promise<void> {
     await wait();
     const transfer = transfers.find((t) => t.id === id);
     if (transfer) {

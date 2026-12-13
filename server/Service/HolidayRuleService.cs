@@ -43,7 +43,7 @@ public class HolidayRuleService(AppDataConnection db)
     public bool GetBool(string key, DateOnly date) => GetValue(key, date) == "true";
 
 
-    public int AddRule(string key, string value, DateOnly effectiveFrom, int actorUserId)
+    public Guid AddRule(string key, string value, DateOnly effectiveFrom, Guid actorUserId)
     {
         var cleanValue = ValidateValue(key, value);
         ValidateStartDate(effectiveFrom);
@@ -55,7 +55,7 @@ public class HolidayRuleService(AppDataConnection db)
     }
 
     // Applies a whole preset from a date. Returns how many rules were added.
-    public int ApplyPreset(string presetName, DateOnly effectiveFrom, int actorUserId)
+    public int ApplyPreset(string presetName, DateOnly effectiveFrom, Guid actorUserId)
     {
         if (!HolidayRulePresets.All.TryGetValue(presetName, out var values))
             throw new ArgumentException($"Unknown preset '{presetName}'.");
@@ -81,16 +81,18 @@ public class HolidayRuleService(AppDataConnection db)
     private bool Exists(string key, DateOnly effectiveFrom) =>
         db.HolidayRules.Where(r => r.RuleKey == key).ToList().Any(r => r.EffectiveFrom == effectiveFrom);
 
-    private int Insert(string key, string value, DateOnly effectiveFrom, int? actorUserId)
+    private Guid Insert(string key, string value, DateOnly effectiveFrom, Guid? actorUserId)
     {
-        return db.InsertWithInt32Identity(new HolidayRule
+        var row = new HolidayRule
         {
             RuleKey = key,
             RuleValue = value,
             EffectiveFrom = effectiveFrom,
             CreatedByUserId = actorUserId,
             CreatedAtUtc = DateTime.UtcNow
-        });
+        };
+        db.Insert(row);
+        return row.Id;
     }
 
     private static string ValidateValue(string key, string value)

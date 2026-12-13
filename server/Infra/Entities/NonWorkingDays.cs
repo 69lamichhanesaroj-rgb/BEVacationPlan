@@ -6,8 +6,8 @@ namespace Infra.Entities;
 [Table(Name = "NonWorkingDays")]
 public class NonWorkingDay
 {
-    [PrimaryKey, Identity]
-    public int Id { get; set; }
+    [PrimaryKey]
+    public Guid Id { get; set; } = Guid.NewGuid();
 
     [Column(Name = "Date"), NotNull]
     public DateOnly Date { get; set; }
@@ -19,7 +19,7 @@ public class NonWorkingDay
     public string Kind { get; set; } = string.Empty;        // PublicHoliday or CompanyDay
 
     [Column(Name = "CreatedByUserId")]
-    public int? CreatedByUserId { get; set; } // null = created by the system (seeding)
+    public Guid? CreatedByUserId { get; set; } // null = created by the system (seeding)
 
     [Column(Name = "CreatedAtUtc"), NotNull]
     public DateTime CreatedAtUtc { get; set; } // when the row was created in the database
