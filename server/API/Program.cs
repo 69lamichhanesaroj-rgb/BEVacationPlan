@@ -45,6 +45,7 @@ builder.Services.AddScoped<LedgerService>();
 builder.Services.AddScoped<HolidayRequestService>();
 builder.Services.AddScoped<NonWorkingDayService>();
 builder.Services.AddScoped<TransferService>();
+builder.Services.AddScoped<ObstacleService>();
 builder.Services.AddScoped<CalendarService>();
 
 builder.Services.AddHttpClient<PublicHolidayClient>(client =>
@@ -104,6 +105,7 @@ using (var scope = app.Services.CreateScope())
     db.CreateTable<HolidayRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     db.CreateTable<HolidayRequestEvent>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     db.CreateTable<TransferRequest>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
+    db.CreateTable<Obstacle>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     
     
     // Unique indexes: the database itself refuses duplicates, even if our code has a bug 
