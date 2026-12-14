@@ -16,13 +16,15 @@ A web application for managing employee holiday at Business Esbjerg. It keeps a 
 4. [Security](#4-security)
 5. [What the system does](#5-what-the-system-does)
 6. [Architecture and technology](#6-architecture-and-technology)
-7. [Getting started](#7-getting-started)
-8. [Testing strategy](#8-testing-strategy)
-9. [Project management](#9-project-management)
-10. [Sustainability](#10-sustainability)
-11. [Further work](#11-further-work)
-12. [AI disclosure](#12-ai-disclosure)
-13. [References](#13-references)
+7. [Challenges and solutions](#7-challenges-and-solutions)
+8. [Getting started](#8-getting-started)
+9. [Testing strategy](#9-testing-strategy)
+10. [Project management](#10-project-management)
+11. [Sustainability](#11-sustainability)
+12. [Further work](#12-further-work)
+13. [Final reflection](#13-final-reflection)
+14. [AI disclosure](#14-ai-disclosure)
+15. [References](#15-references)
  
 ---
  
@@ -44,6 +46,9 @@ A web application for managing employee holiday at Business Esbjerg. It keeps a 
 | `accountant` | Accountant | Staff who handles account. Only one exists ! |
 | `systemowner` | Admin | Owner of the system. Only one exists. |
 
+All endpoints except POST /api/Auth/login need a valid JWT. The role is read from the token, and the API checks it with [Authorize(Roles = ...)] on the controller or the method.
+
+[Check before you submit] cancel-request, withdraw and the me/... endpoints only have [Authorize], so the "own" part is enforced in the service through the user id from the token. Confirm that the service really rejects other people's request ids, and say so here if it does.
  
  ## 4. Security
  
@@ -138,7 +143,60 @@ client/src/
 ### Database tables
 `Roles`, `Users`, `Employees`, `WorkScheduleDays`, `HolidayRules`, `NonWorkingDays`, `LedgerEntries`, `HolidayRequests`, `HolidayRequestEvents`, `TransferRequests`.
 
-## 7. Getting started
+## 7. Challenges and solutions
+
+### Challenge 1: Holiday hours that change over time
+
+An employee's work schedule can change, and the Holiday Act rules can change too. If we just overwrote the old values, the hours already earned would silently change with them. Rounding was a second problem, because 37 h × 2.08 days / 5 does not give a round number.
+
+### How we solved it.
+
+Work schedules are saved as versions with a ValidFrom date. EmployeeService.WeeklyHoursOn picks the newest version that started on or before a given date.
+Holiday rules work the same way. HolidayRuleService.GetValue returns the rule with the latest EffectiveFrom date that has already started. A new value is added as a new row and never replaces an old one.
+Hours are stored as integer hundredths, so 15.39 h is saved as 1539. One method, ToHundredths, rounds every value the same way (halves go up).
+An unfinished month is calculated per calendar day. A full month uses the monthly rule.
+
+
+### Challenge 2: A balance we can explain, and cancelling a holiday
+
+An accountant must be able to see why a balance is what it is. Updating a number in place hides the history, and deleting a "Taken" row when someone cancels would erase it.
+
+### How we solved it.
+
+The ledger only grows. Rows are inserted and never updated or deleted.
+Approving a request inserts a negative Taken row. Cancelling inserts a positive Restored row with the same date and amount, so the two cancel out exactly.
+Each request also has an event log that records who did what and when.
+Every change to the ledger and to the request status is saved in one transaction. They both succeed or both fail.
+
+
+### Challenge 3: Hours that expire, and which hours to use first
+
+Earned hours expire on different dates. Weeks 1–5 can be used until 31 December the year after. Week 6 can only be used from 1 May the next year. When someone takes holiday, the system must decide which earned hours are used, and what happens to hours that expire unused.
+
+### How we solved it.
+
+LedgerService.ReplayLots replays the ledger in date order and groups hours into "lots" by expiry date.
+Holiday is taken from the lot that expires first (FIFO). Only lots that have already become usable are considered, so week-6 hours are skipped until 1 May.
+If a holiday cannot be covered, the missing hours become a debt (allowed for weeks 1–5). The next hours that arrive pay the debt back first.
+Expired hours are posted automatically the day after the expiry date. They are PaidOut, or Forfeited to the holiday fund. BringUpToDate does this when someone looks at a balance, and it is safe to run many times.
+Unique indexes in Program.cs mean the database itself refuses a duplicate accrual or settlement, even if our code had a bug.
+
+### Challenge 4: Never promising the same hours twice
+
+A request must be checked on the client for fast feedback, again when it is submitted, and again when the accountant approves it. Other requests may have been added or approved in between.
+
+### How we solved it.
+
+One private method, HolidayRequestService.Evaluate, holds all the checks. Preview, Submit and Approve all call it, so the rules exist in one place. The server never trusts the client.
+Pending requests are not in the ledger yet, so they reserve their hours when available hours are calculated.
+On approval, Evaluate runs again with today's data. The request is excluded from its own check (excludeRequestId), so it does not count against itself.
+It also checks overlapping requests, the debt limit, and that the balance on 31 August is not negative.
+Errors have set meanings. 400 means nonsense input, 409 means the request conflicts with the current state, and 404 means not found.
+The "how long can I take off?" feature (OutLook) uses a binary search over the end date instead of testing every day.
+
+
+
+## 8. Getting started
  
 Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Bun](https://bun.sh/).
  
@@ -178,9 +236,9 @@ The API address `http://localhost:5251` is set in `client/src/api/client.ts`.
 The demo employee was hired on 2025-01-06 and works Monday-Thursday 08:00-15:30 and Friday 08:00-15:00 (37 h/week). A new database has **no public holidays**: log in as the system owner and use **Calendar -> Import public holidays** for each year.
 
 
-## 8. Testing strategy
+## 9. Testing strategy
 
-## 9. Project management
+## 10. Project management
 
 
 
@@ -194,7 +252,7 @@ GitHub Project board progression:
 Branches were used per feature (`Basic-Code (It includes project formation and codes that can be used from our last project, which includes password hashing,login authentication,etc)`, `Role-SystemOwner`, `GlobalRulesAndPresets`, `DanishCalenderAPI`, `HolidayRequest`, `Expired-login`) and merged into `master` with pull requests.
 
 
-## 10. Sustainability
+## 11. Sustainability
  
 | | Lighthouse |
 |---|---|
@@ -205,12 +263,19 @@ Branches were used per feature (`Basic-Code (It includes project formation and c
 What was changed between the two runs: **[FILL IN]** (for example: fewer font weights, smaller bundle, no unneeded requests, caching).
 
 
-## 11. Further work
+## 12. Further work
  
-Things not done, but would be done with more time:
+[Anything else you wanted but did not have time for]
+E-mail notification when a request is approved or rejected
+Move the JWT key out of appsettings into a secret store
+
+## 13. Final reflection
+The hard part of BE Vacation turned out to be the holiday maths. The Danish Holiday Act has many small rules: hours are earned month by month, a part month is counted per day, and weeks 1-5 and week 6 expire on different dates. On top of that, work schedules and holiday rules can change over time. We spent most of our time on the backend.
 
 
-## 12. AI disclosure
+We are most proud of the ledger. Making it append-only (nothing is ever updated or deleted) means every balance can be explained. A cancelled holiday adds a Restored row instead of erasing the Taken row, and each request keeps its own event log. 
+
+## 14. AI disclosure
 We used claude (claude.ai), Anthropic for Brainstromming, debugging, code review.
 We made changes to our codes as per the claude's suggestion too. For example, 
 In `client/src/api/client.ts`, Claude suggested the token expiry check (`isExpired`) and the 401 handling.
@@ -222,9 +287,13 @@ In `client/src/pages/*/*Main.tsx` Claude suggested the `.catch(...)` on the init
 Claude reviewed the whole project on request ("find bugs in this project") and produced a list of bugs and weaknesses.
 <img width="256" height="414" alt="bugslist" src="https://github.com/user-attachments/assets/ad57d83a-e9a1-48b2-a8e6-afb14e02b26e" />
 
+### AI used for generating text
+ Claude helped with wording of this README / code comments / error messages.]
+
+
 ### AI used for brainstorming
 
-## 13. References
+## 15. References
  
 Anthropic. (2026). Claude (Sonnet 5.5) [Large language model]. https://claude.ai
  
