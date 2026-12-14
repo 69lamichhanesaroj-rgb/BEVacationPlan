@@ -35,7 +35,8 @@ public class HolidayRequestService(
     AppDataConnection db,
     LedgerService ledger,
     HolidayRuleService rules,
-    NonWorkingDayService nonWorkingDays)
+    NonWorkingDayService nonWorkingDays,
+    ChangeLogService changeLog)
 {
     // The result of checking a request. Nothing is saved by the check itself
     private record Evaluation(int Hundredths, List<RequestDayDto> Days,
@@ -519,6 +520,11 @@ public List<RequestEventDto> GetEvents(Guid userId, bool seeAll, Guid requestId)
             AtUtc = DateTime.UtcNow,
             Note = note
         });
+
+        // The same event also goes into the change log, so the admin sees everything in one place
+        var request = db.HolidayRequests.Single(r => r.Id == requestId);
+        var name = db.Employees.Single(e => e.Id == request.EmployeeId).FullName;
+        changeLog.Add(byUserId, $"Holiday request of {name} ({request.StartDate:yyyy-MM-dd} to {request.EndDate:yyyy-MM-dd}): {eventType}");
     }
 
     private static string? CleanNote(string? note) =>

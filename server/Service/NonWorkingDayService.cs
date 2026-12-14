@@ -10,7 +10,7 @@ public static class NonWorkingDayKinds
     public const string CompanyDay = "CompanyDay";
 }
 
-public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient calendar)
+public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient calendar, ChangeLogService changeLog)
 {
 
     public List<NonWorkingDayDto> GetRange(DateOnly from, DateOnly to)
@@ -65,6 +65,7 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
             Insert(holiday.Date, holiday.LocalName, NonWorkingDayKinds.PublicHoliday, actorUserId);
         }
 
+        changeLog.Add(actorUserId, $"Public holidays for {year} imported");
         transaction.Commit();
 
         return GetRange(new DateOnly(year, 1, 1), new DateOnly(year, 12, 31))
@@ -87,11 +88,12 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
         if (existing != null)
             throw new InvalidOperationException("A non-working day already exists for this date.");
         
-        return Insert(date, description.Trim(), NonWorkingDayKinds.CompanyDay, actorUserId);
-        
+        var id = Insert(date, description.Trim(), NonWorkingDayKinds.CompanyDay, actorUserId);
+        changeLog.Add(actorUserId, $"Company day {date:yyyy-MM-dd} ({description.Trim()}) added");
+        return id;
     }
     
-    public void RemoveCompanyDay(Guid id)
+    public void RemoveCompanyDay(Guid id, Guid actorUserId)
     {
         var day = db.NonWorkingDays.SingleOrDefault(d => d.Id == id)
                   ?? throw new KeyNotFoundException("Non-working day not found.");
@@ -110,7 +112,11 @@ public class NonWorkingDayService(AppDataConnection db, PublicHolidayClient cale
             && r.StartDate <= day.Date && r.EndDate >= day.Date);
         if (covered)
             throw new InvalidOperationException("A holiday request covers this date. Reject or cancel it first.");
+
+        using var transaction = db.BeginTransaction();
         db.Delete(day);
+        changeLog.Add(actorUserId, $"Company day {day.Date:yyyy-MM-dd} ({day.Name}) removed");
+        transaction.Commit();
     }
     
     // Helper methods

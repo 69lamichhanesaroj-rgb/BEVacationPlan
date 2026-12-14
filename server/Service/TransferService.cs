@@ -5,7 +5,7 @@ using LinqToDB;
 
 namespace Service;
 
-public class TransferService(AppDataConnection db, LedgerService ledger, HolidayRuleService rules)
+public class TransferService(AppDataConnection db, LedgerService ledger, HolidayRuleService rules, ChangeLogService changeLog)
 {
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
     
@@ -55,7 +55,11 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
             Comment = CleanNote(comment),
             CreatedAtUtc = DateTime.UtcNow
         };
+
+        using var transaction = db.BeginTransaction();
         db.Insert(row);
+        Log(userId, row, "submitted");
+        transaction.Commit();
         return row.Id;
     }
     
@@ -70,10 +74,13 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
         if (request.Status != HolidayRequestStatuses.Pending)
             throw new InvalidOperationException("Only pending transfer requests can be withdrawn.");
 
+        using var transaction = db.BeginTransaction();
         request.Status = HolidayRequestStatuses.Withdrawn;
         request.DecidedByUserId = userId;
         request.DecidedAtUtc = DateTime.UtcNow;
         db.Update(request);
+        Log(userId, request, "withdrawn");
+        transaction.Commit();
     }
     
     public List<TransferRequestDto> GetMine(Guid userId)
@@ -166,6 +173,7 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
         request.DecisionNote = CleanNote(note);
         request.AgreementReference = cleanReference;
         db.Update(request);
+        Log(accountantUserId, request, $"approved (agreement: {cleanReference})");
 
         transaction.Commit();
     }
@@ -182,11 +190,14 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
             throw new InvalidOperationException(
                 $"Only pending requests can be rejected. This one is {request.Status.ToLowerInvariant()}.");
 
+        using var transaction = db.BeginTransaction();
         request.Status = HolidayRequestStatuses.Rejected;
         request.DecidedByUserId = accountantUserId;
         request.DecidedAtUtc = DateTime.UtcNow;
         request.DecisionNote = note.Trim();
         db.Update(request);                                    // the ledger is NOT touched
+        Log(accountantUserId, request, "rejected");
+        transaction.Commit();
     }
     
      // helper methods
@@ -231,6 +242,12 @@ public class TransferService(AppDataConnection db, LedgerService ledger, Holiday
         }
 
         return result;
+    }
+
+    private void Log(Guid byUserId, TransferRequest request, string what)
+    {
+        var name = db.Employees.Single(e => e.Id == request.EmployeeId).FullName;
+        changeLog.Add(byUserId, $"Transfer request of {name} ({Fmt(request.Hundredths / 100m)} h {request.Account}): {what}");
     }
 
     private static string Fmt(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);

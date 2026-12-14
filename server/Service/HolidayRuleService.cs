@@ -5,7 +5,7 @@ using LinqToDB;
 
 namespace Service;
 
-public class HolidayRuleService(AppDataConnection db)
+public class HolidayRuleService(AppDataConnection db, ChangeLogService changeLog)
 {
     public List<HolidayRuleDto> GetHistory() // reads all rule rows from the database into memory as a list
     {
@@ -51,7 +51,9 @@ public class HolidayRuleService(AppDataConnection db)
         if (Exists(key, effectiveFrom))
             throw new InvalidOperationException($"'{key}' already has a value starting {effectiveFrom:yyyy-MM-dd}.");
 
-        return Insert(key, cleanValue, effectiveFrom, actorUserId);
+        var id = Insert(key, cleanValue, effectiveFrom, actorUserId);
+        changeLog.Add(actorUserId, $"Rule {key} set to {cleanValue} from {effectiveFrom:yyyy-MM-dd}");
+        return id;
     }
 
     // Applies a whole preset from a date. Returns how many rules were added.
@@ -72,6 +74,7 @@ public class HolidayRuleService(AppDataConnection db)
             Insert(key, ValidateValue(key, value), effectiveFrom, actorUserId);
         }
 
+        changeLog.Add(actorUserId, $"Preset '{presetName}' applied from {effectiveFrom:yyyy-MM-dd}");
         transaction.Commit();
         return values.Count;
     }

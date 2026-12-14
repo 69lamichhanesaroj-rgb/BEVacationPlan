@@ -59,6 +59,15 @@ export interface CalendarDayDto {
   present: number;
 }
 
+export interface ChangeLogEntryDto {
+  /** @format guid */
+  id: string;
+  /** @format date-time */
+  atUtc: string;
+  by: string;
+  text: string;
+}
+
 export interface EmployeeDto {
   /** @format guid */
   id: string;
@@ -728,6 +737,21 @@ export class Api<
         path: `/api/Calendar`,
         method: "GET",
         query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags ChangeLog
+     * @name ChangeLogGetAll
+     * @request GET:/api/ChangeLog
+     */
+    changeLogGetAll: (params: RequestParams = {}) =>
+      this.request<ChangeLogEntryDto[], any>({
+        path: `/api/ChangeLog`,
+        method: "GET",
         format: "json",
         ...params,
       }),

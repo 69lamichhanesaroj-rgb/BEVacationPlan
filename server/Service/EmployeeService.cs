@@ -6,9 +6,9 @@ using Service.Security;
 
 namespace Service;
 
-public class EmployeeService(AppDataConnection db, UserService userService)
+public class EmployeeService(AppDataConnection db, UserService userService, ChangeLogService changeLog)
 {
-    public Guid CreateEmployee(CreateEmployeeRequest request)
+    public Guid CreateEmployee(CreateEmployeeRequest request, Guid actorUserId)
     {
         if (request.HireDate == default)  // default means missing
             throw new ArgumentException("Hire date must be provided.");   
@@ -19,7 +19,7 @@ public class EmployeeService(AppDataConnection db, UserService userService)
 
         var employeeRole = db.Roles.Single(r => r.RoleName == RoleNames.Employee); // check the role and throws exception if not found, which will roll back the transaction and return 500 Internal Server Error to the client.
 
-        var userId = userService.CreateUser(request.Email, employeeRole.Id, request.Password); //create the login with hashed password and returns a new  user id
+        var userId = userService.CreateUser(request.Email, employeeRole.Id, request.Password, actorUserId); //create the login with hashed password and returns a new  user id
 
         // Create the EMPLOYEE PROFILE linked to that login (UserId).
         var employee = new Employee
@@ -34,12 +34,13 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         // The first schedule starts on the Monday of the week of the hire date, or on the hire date itself if it is a Monday.
         InsertSchedule(employeeId, MondayOnOrBefore(request.HireDate), schedule);
 
+        changeLog.Add(actorUserId, $"Employee {employee.FullName} created, hired {request.HireDate:yyyy-MM-dd}");
         transaction.Commit();
         return employeeId;
     }
 
     // Admin changes the name or the email (the email is stored on the login).
-    public void UpdateEmployee(Guid employeeId, UpdateEmployeeRequest request)
+    public void UpdateEmployee(Guid employeeId, UpdateEmployeeRequest request, Guid actorUserId)
     {
         var employee = db.Employees.SingleOrDefault(e => e.Id == employeeId)
                        ?? throw new KeyNotFoundException("Employee not found.");
@@ -51,12 +52,14 @@ public class EmployeeService(AppDataConnection db, UserService userService)
 
         using var transaction = db.BeginTransaction();
 
+        var oldName = employee.FullName;
         employee.FullName = request.FullName.Trim();
         db.Update(employee);
 
         user.Email = email;
         db.Update(user);
 
+        changeLog.Add(actorUserId, $"Employee {oldName} updated: name {employee.FullName}, email {email}");
         transaction.Commit();
     }
 
@@ -74,7 +77,7 @@ public class EmployeeService(AppDataConnection db, UserService userService)
     }
 
     // A new version of the schedule. The old versions stay, so earlier dates still use the old hours.
-    public void AddSchedule(Guid employeeId, AddScheduleRequest request)
+    public void AddSchedule(Guid employeeId, AddScheduleRequest request, Guid actorUserId)
     {
         var employee = db.Employees.SingleOrDefault(e => e.Id == employeeId)
                        ?? throw new KeyNotFoundException("Employee not found.");
@@ -90,6 +93,7 @@ public class EmployeeService(AppDataConnection db, UserService userService)
 
         using var transaction = db.BeginTransaction();
         InsertSchedule(employeeId, request.ValidFrom, schedule);
+        changeLog.Add(actorUserId, $"New work schedule for {employee.FullName} from {request.ValidFrom:yyyy-MM-dd}");
         transaction.Commit();
     }
 
@@ -111,7 +115,7 @@ public class EmployeeService(AppDataConnection db, UserService userService)
             .ToList();
     }
 
-    public void DeactivateEmployee(Guid employeeId, DateOnly endDate)
+    public void DeactivateEmployee(Guid employeeId, DateOnly endDate, Guid actorUserId)
     {
         // SingleOrDefault gives null when nothing is found.
         var employee = db.Employees.SingleOrDefault(e => e.Id == employeeId)
@@ -122,8 +126,11 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         if (endDate < employee.HireDate)
             throw new ArgumentException("End date cannot be before hire date.");       
 
+        using var transaction = db.BeginTransaction();
         employee.EndDate = endDate;
         db.Update(employee);
+        changeLog.Add(actorUserId, $"Employee {employee.FullName} deactivated, last day {endDate:yyyy-MM-dd}");
+        transaction.Commit();
     }
 
     // Helper methods
