@@ -5,7 +5,26 @@ import type { Absence, Role, User } from "@/Types";
 
 export function getSavedUser(): User | null {
     const json = localStorage.getItem("user");
-    return json ? JSON.parse(json) : null;
+    const token = localStorage.getItem("token");
+    if (!json || !token) return null;
+
+    // A saved login whose token has expired counts as logged out
+    if (tokenExpired(token)) {
+        clearLogin();
+        return null;
+    }
+    return JSON.parse(json);
+}
+
+// The middle part of a JWT is base64 encoded JSON. "exp" is when it expires, in seconds since 1970.
+function tokenExpired(token: string): boolean {
+    try {
+        const middle = token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/");
+        const payload = JSON.parse(atob(middle));
+        return payload.exp * 1000 < Date.now();
+    } catch {
+        return true; // not a token we can read
+    }
 }
 
 export function saveLogin(token: string, user: User) {
@@ -35,6 +54,8 @@ async function fetchWithToken(input: RequestInfo | URL, init: RequestInit = {}) 
     if (response.status === 401 && token) {
         clearLogin();
         window.location.href = "/login";
+        // The browser is leaving the page, so never answer: the page then doesn't show an error first
+        return new Promise<Response>(() => {});
     }
     return response;
 }

@@ -14,7 +14,7 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("ConnectionStrings:Default", $"Data Source={dbPath}");
+        builder.UseSetting("ConnectionStrings:Default", $"Data Source={dbPath};Pooling=False");
         builder.UseSetting("Jwt:Key", "integration-test-key-that-is-at-least-32-characters");
     }
 
