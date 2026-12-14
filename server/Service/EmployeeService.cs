@@ -32,23 +32,65 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         var employeeId = employee.Id;
 
         // The first schedule starts on the Monday of the week of the hire date, or on the hire date itself if it is a Monday.
-        var validFrom = MondayOnOrBefore(request.HireDate);
-        
-        // One database row per working weekday. A day off gets no row at all.
-        foreach (var day in schedule)
-        {
-            db.Insert(new WorkScheduleDay
-            {
-                EmployeeId = employeeId,
-                ValidFrom = validFrom,
-                Weekday = day.Weekday,
-                StartMinutes = day.Start,
-                EndMinutes = day.End
-            });
-        }
+        InsertSchedule(employeeId, MondayOnOrBefore(request.HireDate), schedule);
 
         transaction.Commit();
         return employeeId;
+    }
+
+    // Admin changes the name or the email (the email is stored on the login).
+    public void UpdateEmployee(Guid employeeId, UpdateEmployeeRequest request)
+    {
+        var employee = db.Employees.SingleOrDefault(e => e.Id == employeeId)
+                       ?? throw new KeyNotFoundException("Employee not found.");
+        var user = db.Users.Single(u => u.Id == employee.UserId);
+
+        var email = request.Email.Trim().ToLowerInvariant();
+        if (db.Users.Any(u => u.Email == email && u.Id != user.Id))
+            throw new InvalidOperationException("Email already exists.");
+
+        using var transaction = db.BeginTransaction();
+
+        employee.FullName = request.FullName.Trim();
+        db.Update(employee);
+
+        user.Email = email;
+        db.Update(user);
+
+        transaction.Commit();
+    }
+
+    // Every schedule version of every employee, oldest first, so the admin can see the whole history.
+    public List<WorkScheduleDto> GetSchedules()
+    {
+        var rows = db.WorkScheduleDays.ToList();
+
+        // One version = all rows of one employee with the same ValidFrom
+        return rows
+            .GroupBy(r => new { r.EmployeeId, r.ValidFrom })
+            .OrderBy(g => g.Key.ValidFrom)
+            .Select(g => new WorkScheduleDto(g.Key.EmployeeId, g.Key.ValidFrom, ToWorkDays(g.ToList())))
+            .ToList();
+    }
+
+    // A new version of the schedule. The old versions stay, so earlier dates still use the old hours.
+    public void AddSchedule(Guid employeeId, AddScheduleRequest request)
+    {
+        var employee = db.Employees.SingleOrDefault(e => e.Id == employeeId)
+                       ?? throw new KeyNotFoundException("Employee not found.");
+
+        if (request.ValidFrom.DayOfWeek != DayOfWeek.Monday)
+            throw new ArgumentException("A schedule must start on a Monday.");
+        if (request.ValidFrom < MondayOnOrBefore(employee.HireDate))
+            throw new ArgumentException("A schedule cannot start before the hire date.");
+        if (db.WorkScheduleDays.Any(d => d.EmployeeId == employeeId && d.ValidFrom == request.ValidFrom))
+            throw new InvalidOperationException("There is already a schedule starting on that date.");
+
+        var schedule = ParseSchedule(request.Days);
+
+        using var transaction = db.BeginTransaction();
+        InsertSchedule(employeeId, request.ValidFrom, schedule);
+        transaction.Commit();
     }
 
     public List<EmployeeDto> GetEmployees()
@@ -85,6 +127,40 @@ public class EmployeeService(AppDataConnection db, UserService userService)
     }
 
     // Helper methods
+
+    // One database row per working weekday. A day off gets no row at all.
+    private void InsertSchedule(Guid employeeId, DateOnly validFrom, List<(int Weekday, int Start, int End)> schedule)
+    {
+        foreach (var day in schedule)
+        {
+            db.Insert(new WorkScheduleDay
+            {
+                EmployeeId = employeeId,
+                ValidFrom = validFrom,
+                Weekday = day.Weekday,
+                StartMinutes = day.Start,
+                EndMinutes = day.End
+            });
+        }
+    }
+
+    // The rows of one version back to Monday-Friday. A weekday without a row is a day off (From/To null).
+    private static List<WorkDayDto> ToWorkDays(List<WorkScheduleDay> rows)
+    {
+        var days = new List<WorkDayDto>();
+        for (var weekday = 1; weekday <= 5; weekday++)
+        {
+            var row = rows.FirstOrDefault(r => r.Weekday == weekday);
+            if (row == null)
+                days.Add(new WorkDayDto(weekday, null, null));
+            else
+                days.Add(new WorkDayDto(weekday, ToTime(row.StartMinutes), ToTime(row.EndMinutes)));
+        }
+        return days;
+    }
+
+    // Minutes since midnight to "HH:mm", e.g. 570 => "09:30"
+    private static string ToTime(int minutes) => $"{minutes / 60:00}:{minutes % 60:00}";
 
     private static List<(int Weekday, int Start, int End)> ParseSchedule(List<WorkDayDto> days)   
     {

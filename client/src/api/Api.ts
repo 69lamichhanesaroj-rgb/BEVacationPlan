@@ -95,6 +95,25 @@ export interface DeactivateEmployeeRequest {
   endDate: string;
 }
 
+export interface UpdateEmployeeRequest {
+  fullName: string;
+  email: string;
+}
+
+export interface WorkScheduleDto {
+  /** @format guid */
+  employeeId: string;
+  /** @format date */
+  validFrom: string;
+  days: WorkDayDto[];
+}
+
+export interface AddScheduleRequest {
+  /** @format date */
+  validFrom: string;
+  days: WorkDayDto[];
+}
+
 export interface RequestPreviewDto {
   account: string;
   /** @format date */
@@ -727,6 +746,61 @@ export class Api<
     ) =>
       this.request<Blob, any>({
         path: `/api/Employee/${id}/deactivate`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Employee
+     * @name EmployeeUpdateEmployee
+     * @request PUT:/api/Employee/{id}
+     */
+    employeeUpdateEmployee: (
+      id: string,
+      data: UpdateEmployeeRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<Blob, any>({
+        path: `/api/Employee/${id}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Employee
+     * @name EmployeeGetSchedules
+     * @request GET:/api/Employee/schedules
+     */
+    employeeGetSchedules: (params: RequestParams = {}) =>
+      this.request<WorkScheduleDto[], any>({
+        path: `/api/Employee/schedules`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Employee
+     * @name EmployeeAddSchedule
+     * @request POST:/api/Employee/{id}/schedules
+     */
+    employeeAddSchedule: (
+      id: string,
+      data: AddScheduleRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<Blob, any>({
+        path: `/api/Employee/${id}/schedules`,
         method: "POST",
         body: data,
         type: ContentType.Json,
