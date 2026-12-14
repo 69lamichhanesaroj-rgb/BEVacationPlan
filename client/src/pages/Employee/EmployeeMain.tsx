@@ -32,7 +32,7 @@ export function EmployeeMain({ me, onLogout }: Props) {
     }
 
     useEffect(() => {
-        load();
+        load().catch((e) => console.error("load failed", e));
     }, []);
 
     return (
