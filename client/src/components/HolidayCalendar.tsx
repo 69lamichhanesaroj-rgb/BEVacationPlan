@@ -66,7 +66,7 @@ export function HolidayCalendar({ requests, holidays, selectedDay, onDayClick, h
                 showOutsideDays={false}
                 modifiers={{
                     holiday: (date: Date) => holidays.includes(toIso(date)),
-                    approved: (date: Date) => covers(date, "Approved") || covers(date, "Cancelling"),
+                    approved: (date: Date) => covers(date, "Approved") || covers(date, "CancellationRequested"),
                     pending: (date: Date) => covers(date, "Pending"),
                     weekend: { dayOfWeek: [0, 6] },
                     selected: (date: Date) => toIso(date) === selectedDay,

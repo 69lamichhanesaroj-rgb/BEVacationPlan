@@ -1,28 +1,30 @@
-import { Api } from "@/api/Api";
-import type { Role, User } from "@/Types";
+import { Api, type CalendarDayDto } from "@/api/Api";
+import type { Absence, Role, User } from "@/Types";
 
 // The logged in user and their token are kept in localStorage, so a page reload keeps you logged in.
 
-
-// A JWT is three base64 parts; the middle one holds "exp" (expiry, in seconds)
-function isExpired(token: string): boolean {
-    try {
-        const payload = JSON.parse(atob(token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/")));
-        return payload.exp * 1000 < Date.now();
-    } catch {
-        return true; // not a readable token, treat it as expired
-    }
-}
 export function getSavedUser(): User | null {
-    const token = localStorage.getItem("token");
     const json = localStorage.getItem("user");
+    const token = localStorage.getItem("token");
+    if (!json || !token) return null;
 
-    // No token, or an expired one. forget the saved login so the app starts at /login
-    if (!token || !json || isExpired(token)) {
+    // A saved login whose token has expired counts as logged out
+    if (tokenExpired(token)) {
         clearLogin();
         return null;
     }
     return JSON.parse(json);
+}
+
+// The middle part of a JWT is base64 encoded JSON. "exp" is when it expires, in seconds since 1970.
+function tokenExpired(token: string): boolean {
+    try {
+        const middle = token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/");
+        const payload = JSON.parse(atob(middle));
+        return payload.exp * 1000 < Date.now();
+    } catch {
+        return true; // not a token we can read
+    }
 }
 
 export function saveLogin(token: string, user: User) {
@@ -52,8 +54,7 @@ async function fetchWithToken(input: RequestInfo | URL, init: RequestInit = {}) 
     if (response.status === 401 && token) {
         clearLogin();
         window.location.href = "/login";
-        // The page is leaving. Never resolving stops the generated client from
-        // trying to parse the empty 401 body and throwing the JSON error.
+        // The browser is leaving the page, so never answer: the page then doesn't show an error first
         return new Promise<Response>(() => {});
     }
     return response;
@@ -81,4 +82,24 @@ export async function errorMessage(e: any): Promise<string> {
         }
     }
     return e?.message ?? "Something went wrong, please try again.";
+}
+
+// Everyone's holiday for the calendar, from the start of this month and one year ahead
+// (the backend gives at most a year at a time). Days has how many people are present/absent each day.
+export async function loadCalendar(): Promise<{ absences: Absence[]; days: CalendarDayDto[] }> {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const from = `${now.getFullYear()}-${month}-01`;
+    const lastDay = new Date(now.getFullYear() + 1, now.getMonth(), 0); // the day before the same month next year
+    const to = `${lastDay.getFullYear()}-${String(lastDay.getMonth() + 1).padStart(2, "0")}-${String(lastDay.getDate()).padStart(2, "0")}`;
+
+    const calendar = await api.calendarGet({ from, to });
+
+    const absences: Absence[] = [];
+    for (const employee of calendar.employees) {
+        for (const period of employee.periods) {
+            absences.push({ employeeName: employee.name, startDate: period.startDate, endDate: period.endDate, status: period.status });
+        }
+    }
+    return { absences, days: calendar.days };
 }

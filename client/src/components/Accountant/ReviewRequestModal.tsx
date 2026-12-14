@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { accountName, type EmployeeWithBalances, type HolidayRequest, type RequestStatus } from "@/Types";
-import { updateRequest } from "@/api/FakeApi";
-import { errorMessage } from "@/api/client";
+import { accountName, type EmployeeWithBalances, type HolidayRequest } from "@/Types";
+import { api, errorMessage } from "@/api/client";
 
 type Props = {
     request: HolidayRequest;
@@ -11,10 +10,10 @@ type Props = {
 };
 
 export function ReviewRequestModal({ request, employee, onClose, onSaved }: Props) {
-    const [comment, setComment] = useState(request.comment ?? "");
+    const [comment, setComment] = useState("");
     const [error, setError] = useState<string | null>(null);
-    
-    const isCancellation = request.status === "Cancelling";
+
+    const isCancellation = request.status === "CancellationRequested";
     const balance = employee.balances.find((b) => b.account === request.account);
     const availableHours = balance ? balance.availableHours : 0;
 
@@ -24,15 +23,13 @@ export function ReviewRequestModal({ request, employee, onClose, onSaved }: Prop
             return;
         }
 
-        let status: RequestStatus;
-        if (isCancellation) {
-            status = approve ? "Cancelled" : "Approved";
-        } else {
-            status = approve ? "Approved" : "Rejected";
-        }
+        const note = { note: comment };
 
         try {
-            await updateRequest(request.id, status, comment);
+            if (isCancellation && approve) await api.holidayRequestApproveCancellation(request.id, note);
+            if (isCancellation && !approve) await api.holidayRequestDenyCancellation(request.id, note);
+            if (!isCancellation && approve) await api.holidayRequestApprove(request.id, note);
+            if (!isCancellation && !approve) await api.holidayRequestReject(request.id, note);
             onSaved();
             onClose();
         } catch (e) {
@@ -46,6 +43,7 @@ export function ReviewRequestModal({ request, employee, onClose, onSaved }: Prop
                 <h3>{isCancellation ? "Review cancellation" : "Review request"}</h3>
                 <p>{request.employeeName} · {accountName(request.account)}</p>
                 <p>{request.startDate}–{request.endDate} · {request.hours.toFixed(2)}h</p>
+                {request.comment && <p>Employee's comment: {request.comment}</p>}
 
                 {isCancellation ? (
                     <p>The employee wants to cancel this approved holiday. Approving gives the hours back.</p>

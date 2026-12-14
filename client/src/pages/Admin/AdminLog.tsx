@@ -1,6 +1,6 @@
-import type { HistoryEntry } from "@/Types";
+import type { ChangeLogEntryDto } from "@/api/Api";
 
-type Props = { history: HistoryEntry[] };
+type Props = { history: ChangeLogEntryDto[] };
 
 export function AdminLog({ history }: Props) {
     return (
@@ -19,14 +19,16 @@ export function AdminLog({ history }: Props) {
                     <table className="table">
                         <thead>
                         <tr>
-                            <th>Date</th>
+                            <th>Time (UTC)</th>
+                            <th>By</th>
                             <th>Change</th>
                         </tr>
                         </thead>
                         <tbody>
                         {history.map((entry) => (
                             <tr key={entry.id}>
-                                <td>{entry.date}</td>
+                                <td>{entry.atUtc.slice(0, 16).replace("T", " ")}</td>
+                                <td>{entry.by}</td>
                                 <td>{entry.text}</td>
                             </tr>
                         ))}

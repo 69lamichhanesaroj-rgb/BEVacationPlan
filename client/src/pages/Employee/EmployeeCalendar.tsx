@@ -1,13 +1,14 @@
 import { useState } from "react";
-import type { HolidayRequest } from "@/Types";
+import type { Absence, HolidayRequest } from "@/Types";
+import type { CalendarDayDto } from "@/api/Api";
 import { HolidayCalendar } from "@/components/HolidayCalendar";
 import { AbsenceList } from "@/components/AbsenceList";
 import { RequestModal } from "@/components/Employee/RequestModal";
 import { RequestsTable } from "@/components/Employee/RequestsTable";
 
-type Props = { requests: HolidayRequest[]; absences: HolidayRequest[]; holidays: string[]; onSaved: () => void };
+type Props = { requests: HolidayRequest[]; absences: Absence[]; days: CalendarDayDto[]; holidays: string[]; onSaved: () => void };
 
-export function EmployeeCalendar({ requests, absences, holidays, onSaved }: Props) {
+export function EmployeeCalendar({ requests, absences, days, holidays, onSaved }: Props) {
     const [selectedDay, setSelectedDay] = useState<string | null>(null);
     const [showRequest, setShowRequest] = useState(false);
 
@@ -21,7 +22,7 @@ export function EmployeeCalendar({ requests, absences, holidays, onSaved }: Prop
                     onDayClick={setSelectedDay}
                     hint="Click a day to see who is away"
                 />
-                <AbsenceList day={selectedDay} absences={absences} onRequest={() => setShowRequest(true)} />
+                <AbsenceList day={selectedDay} absences={absences} days={days} onRequest={() => setShowRequest(true)} />
             </div>
 
             <div className="section-head">

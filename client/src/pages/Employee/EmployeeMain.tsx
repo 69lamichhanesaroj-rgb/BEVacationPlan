@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
-import type { HolidayRequest, TransferRequest, User } from "@/Types";
-import { getAbsences, getMyTransfers } from "@/api/FakeApi";
-import { api } from "@/api/client";
+import type { Absence, HolidayRequest, TransferRequest, User } from "@/Types";
+import type { CalendarDayDto, ObstacleDto } from "@/api/Api";
+import { api, loadCalendar } from "@/api/client";
 import { TopBar } from "@/components/TopBar";
 import { EmployeeDashboard } from "@/pages/Employee/EmployeeDashboard";
 import { EmployeeCalendar } from "@/pages/Employee/EmployeeCalendar";
@@ -14,15 +14,21 @@ type Props = { me: User; onLogout: () => void };
 export function EmployeeMain({ me, onLogout }: Props) {
     const [requests, setRequests] = useState<HolidayRequest[]>([]);
     const [transfers, setTransfers] = useState<TransferRequest[]>([]);
-    const [absences, setAbsences] = useState<HolidayRequest[]>([]);
+    const [obstacles, setObstacles] = useState<ObstacleDto[]>([]);
+    const [absences, setAbsences] = useState<Absence[]>([]);
+    const [calendarDays, setCalendarDays] = useState<CalendarDayDto[]>([]);
     const [holidays, setHolidays] = useState<string[]>([]);
 
     async function load() {
         setRequests(await api.holidayRequestMine());
         const days = await api.nonWorkingDayGetRange();
         setHolidays(days.map((d) => d.date));
-        setTransfers(await getMyTransfers());
-        setAbsences(await getAbsences());
+        setTransfers(await api.transferMine());
+        setObstacles(await api.obstacleMine());
+
+        const calendar = await loadCalendar();
+        setAbsences(calendar.absences);
+        setCalendarDays(calendar.days);
     }
 
     useEffect(() => {
@@ -33,8 +39,14 @@ export function EmployeeMain({ me, onLogout }: Props) {
         <main>
             <TopBar email={me.email} basePath="/employee" tabs={tabs} onLogout={onLogout} />
             <Routes>
-                <Route path="dashboard" element={<EmployeeDashboard requests={requests} transfers={transfers} onSaved={load} />} />
-                <Route path="calendar" element={<EmployeeCalendar requests={requests} absences={absences} holidays={holidays} onSaved={load} />} />
+                <Route
+                    path="dashboard"
+                    element={<EmployeeDashboard requests={requests} transfers={transfers} obstacles={obstacles} onSaved={load} />}
+                />
+                <Route
+                    path="calendar"
+                    element={<EmployeeCalendar requests={requests} absences={absences} days={calendarDays} holidays={holidays} onSaved={load} />}
+                />
                 <Route path="*" element={<Navigate to="/employee/dashboard" />} />
             </Routes>
         </main>

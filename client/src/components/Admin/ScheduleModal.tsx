@@ -1,31 +1,36 @@
 import { useState } from "react";
-import { workDayText, type Employee, type WorkDay, type WorkSchedule } from "@/Types";
-import { createSchedule } from "@/api/FakeApi";
+import { nextMonday, toWorkDayDtos, toWorkDays, workDayText, type WorkDay } from "@/Types";
+import type { EmployeeDto, WorkScheduleDto } from "@/api/Api";
+import { api, errorMessage } from "@/api/client";
 import { ScheduleFields } from "@/components/Admin/ScheduleFields";
 
 // history = all schedules of this employee, oldest first
-type Props = { employee: Employee; history: WorkSchedule[]; onClose: () => void; onSaved: () => void };
+type Props = { employee: EmployeeDto; history: WorkScheduleDto[]; onClose: () => void; onSaved: () => void };
 
 export function ScheduleModal({ employee, history, onClose, onSaved }: Props) {
     const last = history[history.length - 1];
-    const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().slice(0, 10));
-    const [days, setDays] = useState<WorkDay[]>(last ? last.days : []);
+    const [validFrom, setValidFrom] = useState(nextMonday());
+    const [days, setDays] = useState<WorkDay[]>(last ? toWorkDays(last.days) : []);
     const [error, setError] = useState<string | null>(null);
 
     async function save() {
-        if (effectiveFrom === "") {
+        if (validFrom === "") {
             setError("An effective date is required.");
             return;
         }
-        await createSchedule({ employeeId: employee.id, effectiveFrom, days });
-        onSaved();
-        onClose();
+        try {
+            await api.employeeAddSchedule(employee.id, { validFrom, days: toWorkDayDtos(days) });
+            onSaved();
+            onClose();
+        } catch (e) {
+            setError(await errorMessage(e));
+        }
     }
 
     return (
         <div className="modal">
             <div className="modal-box wide">
-                <h3>Work schedule — {employee.name}</h3>
+                <h3>Work schedule — {employee.fullName}</h3>
 
                 <div className="table-wrap">
                     <table className="table">
@@ -41,10 +46,10 @@ export function ScheduleModal({ employee, history, onClose, onSaved }: Props) {
                         </thead>
                         <tbody>
                         {history.map((schedule) => (
-                            <tr key={schedule.id}>
-                                <td>{schedule.effectiveFrom}</td>
-                                {schedule.days.map((day, index) => (
-                                    <td key={index}>{workDayText(day)}</td>
+                            <tr key={schedule.validFrom}>
+                                <td>{schedule.validFrom}</td>
+                                {schedule.days.map((day) => (
+                                    <td key={day.weekday}>{workDayText(day)}</td>
                                 ))}
                             </tr>
                         ))}
@@ -52,11 +57,11 @@ export function ScheduleModal({ employee, history, onClose, onSaved }: Props) {
                     </table>
                 </div>
 
-                <p>Add a new version. It applies from its effective date and earlier schedules are kept. Leave a day empty for a day off.</p>
+                <p>Add a new version. It applies from its effective date (a Monday) and earlier schedules are kept. Leave a day empty for a day off.</p>
                 <ScheduleFields days={days} onChange={setDays} />
                 <label>
                     Effective from
-                    <input type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
+                    <input type="date" value={validFrom} onChange={(e) => setValidFrom(e.target.value)} />
                 </label>
                 {error && <p className="error">{error}</p>}
 
