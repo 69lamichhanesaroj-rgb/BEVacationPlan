@@ -28,6 +28,7 @@ A web application for managing employee holiday at Business Esbjerg. It keeps a 
  
 ## 1. Deployed system
   API (Swagger UI)  `http://localhost:5251/swagger/index.html`
+  Client app `http://localhost:3000/login`
   
 ## 2. Current state of the project
 
