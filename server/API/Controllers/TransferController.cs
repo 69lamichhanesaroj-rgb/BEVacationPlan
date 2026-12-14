@@ -38,46 +38,53 @@ public class TransferController(TransferService service) : ControllerBase
     // Employee
 
     [HttpGet("options")]
+    [ProducesResponseType<TransferOptionsDto>(200)]
     public IActionResult Options() =>
         Respond(() => service.GetOptions(ActorId));
 
     [HttpPost]
+    [ProducesResponseType<int>(200)]
     public IActionResult Submit([FromBody] SubmitTransferRequest request) =>
-        Respond(() => new { id = service.Submit(ActorId, request.Account, request.SourceExpiresOn, request.Hours, request.Comment) });
+        Respond(() => service.Submit(ActorId, request.Account, request.SourceExpiresOn, request.Hours, request.Comment));
 
     [HttpGet("mine")]
+    [ProducesResponseType<List<TransferRequestDto>>(200)]
     public IActionResult Mine() =>
         Respond(() => service.GetMine(ActorId));
 
     [HttpPost("{id:int}/withdraw")]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult Withdraw(int id) =>
         Respond(() =>
         {
             service.Withdraw(ActorId, id);
-            return new { status = HolidayRequestStatuses.Withdrawn };
+            return new StatusDto(HolidayRequestStatuses.Withdrawn);
         });
     
 
     [HttpGet]
     [Authorize(Roles = $"{RoleNames.Accountant},{RoleNames.SystemOwner}")]
+    [ProducesResponseType<List<TransferRequestDto>>(200)]
     public IActionResult GetAll([FromQuery] string? status) =>
         Respond(() => service.GetAll(status));
 
     [HttpPost("{id:int}/approve")]
     [Authorize(Roles = RoleNames.Accountant)]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult Approve(int id, [FromBody] ApproveTransferRequest request) =>
         Respond(() =>
         {
             service.Approve(ActorId, id, request.AgreementReference, request.Note);
-            return new { status = HolidayRequestStatuses.Approved };
+            return new StatusDto(HolidayRequestStatuses.Approved);
         });
 
     [HttpPost("{id:int}/reject")]
     [Authorize(Roles = RoleNames.Accountant)]
+    [ProducesResponseType<StatusDto>(200)]
     public IActionResult Reject(int id, [FromBody] DecideRequest request) =>
         Respond(() =>
         {
             service.Reject(ActorId, id, request.Note);
-            return new { status = HolidayRequestStatuses.Rejected };
+            return new StatusDto(HolidayRequestStatuses.Rejected);
         });
 }

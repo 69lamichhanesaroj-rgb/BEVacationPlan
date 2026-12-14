@@ -195,11 +195,17 @@ public class LedgerService(AppDataConnection db, HolidayRuleService rules)
             .ToList();
     }
 
+    // Only one request at a time may post entries, otherwise two requests can try to save the same month twice.
+    private static readonly object PostingLock = new();
+
     // Months first, then expiries (expiry needs the accruals to be saved).
     private void BringUpToDate(Employee employee)
     {
-        Save(employee, CalculateAccruals(employee, Today));
-        Save(employee, CalculateExpiries(employee, LoadRows(employee.Id), Today));
+        lock (PostingLock)
+        {
+            Save(employee, CalculateAccruals(employee, Today));
+            Save(employee, CalculateExpiries(employee, LoadRows(employee.Id), Today));
+        }
     }
 
     // Saves calculated entries in one transaction. Safe to call again and again: nothing due = nothing saved.

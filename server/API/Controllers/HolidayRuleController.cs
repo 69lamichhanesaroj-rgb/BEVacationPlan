@@ -39,12 +39,13 @@ public class HolidayRuleController(HolidayRuleService ruleService) : ControllerB
 
     [HttpPost]
     [Authorize(Roles = RoleNames.SystemOwner)] //  only the system owner may call this method.
+    [ProducesResponseType<int>(200)]
     public IActionResult AddRule([FromBody] AddHolidayRuleRequest request) // [FromBody] means the data comes from the JSON body, and ASP.NET fills an AddHolidayRuleRequest object from it
     {
         try
         {
             var id = ruleService.AddRule(request.Key, request.Value, request.EffectiveFrom, ActorId);
-            return Ok(new { id });
+            return Ok(id);
         }
         catch (ArgumentException ex)
         {
@@ -58,12 +59,13 @@ public class HolidayRuleController(HolidayRuleService ruleService) : ControllerB
 
     [HttpPost("presets/apply")]
     [Authorize(Roles = RoleNames.SystemOwner)]
+    [ProducesResponseType<int>(200)]
     public IActionResult ApplyPreset([FromBody] ApplyPresetRequest request)
     {
         try
         {
             var count = ruleService.ApplyPreset(request.PresetName, request.EffectiveFrom, ActorId);
-            return Ok(new { rulesAdded = count });
+            return Ok(count);
         }
         catch (ArgumentException ex)
         {
