@@ -5,11 +5,11 @@ namespace Infra.Entities;
 [Table(Name = "HolidayRequests")]
 public class HolidayRequest
 {
-    [PrimaryKey, Identity]
-    public int Id { get; set; }
+    [PrimaryKey]
+    public Guid Id { get; set; } = Guid.NewGuid();
 
     [Column(Name = "EmployeeId"), NotNull]
-    public int EmployeeId { get; set; }
+    public Guid EmployeeId { get; set; }
 
     [Column(Name = "Account"), NotNull]
     public string Account { get; set; } = string.Empty;      // "Week15" or "Week6"
@@ -33,7 +33,7 @@ public class HolidayRequest
     public DateTime CreatedAtUtc { get; set; }
 
     [Column(Name = "DecidedByUserId")]
-    public int? DecidedByUserId { get; set; }                // who approved, rejected or withdrew
+    public Guid? DecidedByUserId { get; set; }                // who approved, rejected or withdrew
 
     [Column(Name = "DecidedAtUtc")]
     public DateTime? DecidedAtUtc { get; set; }

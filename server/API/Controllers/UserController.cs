@@ -11,7 +11,7 @@ namespace API.Controllers;
 [Authorize(Roles = RoleNames.SystemOwner)]
 public class UserController(UserService userService, RoleService roleService) : ControllerBase
 {
-    private int ActorId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) // This is the ID of the user making the request, extracted from the JWT token.
+    private Guid ActorId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) // This is the ID of the user making the request, extracted from the JWT token.
         ? id
         : throw new UnauthorizedAccessException("User ID not found in token.");
 
@@ -41,8 +41,8 @@ public class UserController(UserService userService, RoleService roleService) : 
         }
     }
 
-    [HttpPut("{id:int}")] //makes the route accept only whole numbers.
-    public IActionResult UpdateUser(int id, [FromBody] UpdateUserRequest request)
+    [HttpPut("{id:guid}")] // makes the route accept only GUIDs
+    public IActionResult UpdateUser(Guid id, [FromBody] UpdateUserRequest request)
     {
         if (userService.GetUser(id) is null)
             return NotFound(new { message = "User not found" });
@@ -64,8 +64,8 @@ public class UserController(UserService userService, RoleService roleService) : 
         }
     }
 
-    [HttpDelete("{id:int}")]
-    public IActionResult DeleteUser(int id)
+    [HttpDelete("{id:guid}")]
+    public IActionResult DeleteUser(Guid id)
     {
         if (userService.GetUser(id) is null)
             return NotFound(new { message = "User not found" });

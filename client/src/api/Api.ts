@@ -12,8 +12,8 @@
 
 export interface LoginResponse {
   token: string;
-  /** @format int32 */
-  id: number;
+  /** @format guid */
+  id: string;
   email: string;
   role: string;
 }
@@ -33,8 +33,8 @@ export interface CalendarDto {
 }
 
 export interface CalendarEmployeeDto {
-  /** @format int32 */
-  employeeId: number;
+  /** @format guid */
+  employeeId: string;
   name: string;
   periods: CalendarPeriodDto[];
 }
@@ -60,10 +60,10 @@ export interface CalendarDayDto {
 }
 
 export interface EmployeeDto {
-  /** @format int32 */
-  id: number;
-  /** @format int32 */
-  userId: number;
+  /** @format guid */
+  id: string;
+  /** @format guid */
+  userId: string;
   email: string;
   fullName: string;
   /** @format date */
@@ -130,10 +130,10 @@ export interface SubmitHolidayRequest {
 }
 
 export interface HolidayRequestDto {
-  /** @format int32 */
-  id: number;
-  /** @format int32 */
-  employeeId: number;
+  /** @format guid */
+  id: string;
+  /** @format guid */
+  employeeId: string;
   employeeName: string;
   account: string;
   /** @format date */
@@ -187,14 +187,14 @@ export interface OutlookDto {
 }
 
 export interface HolidayRuleDto {
-  /** @format int32 */
-  id: number;
+  /** @format guid */
+  id: string;
   key: string;
   value: string;
   /** @format date */
   effectiveFrom: string;
-  /** @format int32 */
-  createdByUserId?: number | null;
+  /** @format guid */
+  createdByUserId?: string | null;
   /** @format date-time */
   createdAtUtc: string;
 }
@@ -213,8 +213,8 @@ export interface ApplyPresetRequest {
 }
 
 export interface BalanceDto {
-  /** @format int32 */
-  employeeId: number;
+  /** @format guid */
+  employeeId: string;
   /** @format date */
   date: string;
   includesProjection: boolean;
@@ -230,24 +230,24 @@ export interface BalanceLineDto {
 }
 
 export interface LedgerEntryDto {
-  /** @format int32 */
-  id: number;
+  /** @format guid */
+  id: string;
   account: string;
   entryType: string;
   /** @format date */
   entryDate: string;
   /** @format decimal */
   hours: number;
-  /** @format int32 */
-  requestId?: number | null;
+  /** @format guid */
+  requestId?: string | null;
   note: string;
   /** @format date */
   expiresOn?: string | null;
 }
 
 export interface ExpiryFlagDto {
-  /** @format int32 */
-  employeeId: number;
+  /** @format guid */
+  employeeId: string;
   employeeName: string;
   account: string;
   /** @format date */
@@ -264,8 +264,8 @@ export interface ExpiryFlagDto {
 }
 
 export interface SettlementDto {
-  /** @format int32 */
-  employeeId: number;
+  /** @format guid */
+  employeeId: string;
   employeeName: string;
   account: string;
   kind: string;
@@ -277,8 +277,8 @@ export interface SettlementDto {
 }
 
 export interface NonWorkingDayDto {
-  /** @format int32 */
-  id: number;
+  /** @format guid */
+  id: string;
   /** @format date */
   date: string;
   name: string;
@@ -292,8 +292,8 @@ export interface AddCompanyDayRequest {
 }
 
 export interface RoleDto {
-  /** @format int32 */
-  id: number;
+  /** @format guid */
+  id: string;
   roleName: string;
 }
 
@@ -327,10 +327,10 @@ export interface SubmitTransferRequest {
 }
 
 export interface TransferRequestDto {
-  /** @format int32 */
-  id: number;
-  /** @format int32 */
-  employeeId: number;
+  /** @format guid */
+  id: string;
+  /** @format guid */
+  employeeId: string;
   employeeName: string;
   account: string;
   /** @format date */
@@ -353,23 +353,23 @@ export interface ApproveTransferRequest {
 }
 
 export interface UserDto {
-  /** @format int32 */
-  id: number;
+  /** @format guid */
+  id: string;
   email: string;
   role: string;
 }
 
 export interface CreateUserRequest {
   email: string;
-  /** @format int32 */
-  roleId: number;
+  /** @format guid */
+  roleId: string;
   password: string;
 }
 
 export interface UpdateUserRequest {
   email: string;
-  /** @format int32 */
-  roleId: number;
+  /** @format guid */
+  roleId: string;
   password?: string | null;
 }
 
@@ -704,7 +704,7 @@ export class Api<
       data: CreateEmployeeRequest,
       params: RequestParams = {},
     ) =>
-      this.request<number, any>({
+      this.request<string, any>({
         path: `/api/Employee`,
         method: "POST",
         body: data,
@@ -721,7 +721,7 @@ export class Api<
      * @request POST:/api/Employee/{id}/deactivate
      */
     employeeDeactivate: (
-      id: number,
+      id: string,
       data: DeactivateEmployeeRequest,
       params: RequestParams = {},
     ) =>
@@ -764,7 +764,7 @@ export class Api<
       data: SubmitHolidayRequest,
       params: RequestParams = {},
     ) =>
-      this.request<number, any>({
+      this.request<string, any>({
         path: `/api/HolidayRequest`,
         method: "POST",
         body: data,
@@ -816,7 +816,7 @@ export class Api<
      * @name HolidayRequestWithdraw
      * @request POST:/api/HolidayRequest/{id}/withdraw
      */
-    holidayRequestWithdraw: (id: number, params: RequestParams = {}) =>
+    holidayRequestWithdraw: (id: string, params: RequestParams = {}) =>
       this.request<StatusDto, any>({
         path: `/api/HolidayRequest/${id}/withdraw`,
         method: "POST",
@@ -832,7 +832,7 @@ export class Api<
      * @request POST:/api/HolidayRequest/{id}/approve
      */
     holidayRequestApprove: (
-      id: number,
+      id: string,
       data: DecideRequest,
       params: RequestParams = {},
     ) =>
@@ -853,7 +853,7 @@ export class Api<
      * @request POST:/api/HolidayRequest/{id}/reject
      */
     holidayRequestReject: (
-      id: number,
+      id: string,
       data: DecideRequest,
       params: RequestParams = {},
     ) =>
@@ -874,7 +874,7 @@ export class Api<
      * @request POST:/api/HolidayRequest/{id}/cancel-request
      */
     holidayRequestRequestCancellation: (
-      id: number,
+      id: string,
       data: CancellationReasonRequest,
       params: RequestParams = {},
     ) =>
@@ -895,7 +895,7 @@ export class Api<
      * @request POST:/api/HolidayRequest/{id}/approve-cancellation
      */
     holidayRequestApproveCancellation: (
-      id: number,
+      id: string,
       data: DecideRequest,
       params: RequestParams = {},
     ) =>
@@ -916,7 +916,7 @@ export class Api<
      * @request POST:/api/HolidayRequest/{id}/deny-cancellation
      */
     holidayRequestDenyCancellation: (
-      id: number,
+      id: string,
       data: DecideRequest,
       params: RequestParams = {},
     ) =>
@@ -936,7 +936,7 @@ export class Api<
      * @name HolidayRequestEvents
      * @request GET:/api/HolidayRequest/{id}/events
      */
-    holidayRequestEvents: (id: number, params: RequestParams = {}) =>
+    holidayRequestEvents: (id: string, params: RequestParams = {}) =>
       this.request<RequestEventDto[], any>({
         path: `/api/HolidayRequest/${id}/events`,
         method: "GET",
@@ -993,7 +993,7 @@ export class Api<
       data: AddHolidayRuleRequest,
       params: RequestParams = {},
     ) =>
-      this.request<number, any>({
+      this.request<string, any>({
         path: `/api/HolidayRule`,
         method: "POST",
         body: data,
@@ -1104,7 +1104,7 @@ export class Api<
      * @request GET:/api/Ledger/{employeeId}/balance
      */
     ledgerEmployeeBalance: (
-      employeeId: number,
+      employeeId: string,
       query?: {
         /** @format date */
         date?: string | null;
@@ -1126,7 +1126,7 @@ export class Api<
      * @name LedgerEmployeeEntries
      * @request GET:/api/Ledger/{employeeId}/entries
      */
-    ledgerEmployeeEntries: (employeeId: number, params: RequestParams = {}) =>
+    ledgerEmployeeEntries: (employeeId: string, params: RequestParams = {}) =>
       this.request<LedgerEntryDto[], any>({
         path: `/api/Ledger/${employeeId}/entries`,
         method: "GET",
@@ -1156,7 +1156,7 @@ export class Api<
      * @name LedgerEmployeeExpiry
      * @request GET:/api/Ledger/employee/{employeeId}/expiry
      */
-    ledgerEmployeeExpiry: (employeeId: number, params: RequestParams = {}) =>
+    ledgerEmployeeExpiry: (employeeId: string, params: RequestParams = {}) =>
       this.request<ExpiryFlagDto[], any>({
         path: `/api/Ledger/employee/${employeeId}/expiry`,
         method: "GET",
@@ -1263,7 +1263,7 @@ export class Api<
       data: AddCompanyDayRequest,
       params: RequestParams = {},
     ) =>
-      this.request<number, any>({
+      this.request<string, any>({
         path: `/api/NonWorkingDay/company`,
         method: "POST",
         body: data,
@@ -1279,7 +1279,7 @@ export class Api<
      * @name NonWorkingDayRemoveCompanyDay
      * @request DELETE:/api/NonWorkingDay/{id}
      */
-    nonWorkingDayRemoveCompanyDay: (id: number, params: RequestParams = {}) =>
+    nonWorkingDayRemoveCompanyDay: (id: string, params: RequestParams = {}) =>
       this.request<Blob, any>({
         path: `/api/NonWorkingDay/${id}`,
         method: "DELETE",
@@ -1324,7 +1324,7 @@ export class Api<
      * @request POST:/api/Transfer
      */
     transferSubmit: (data: SubmitTransferRequest, params: RequestParams = {}) =>
-      this.request<number, any>({
+      this.request<string, any>({
         path: `/api/Transfer`,
         method: "POST",
         body: data,
@@ -1376,7 +1376,7 @@ export class Api<
      * @name TransferWithdraw
      * @request POST:/api/Transfer/{id}/withdraw
      */
-    transferWithdraw: (id: number, params: RequestParams = {}) =>
+    transferWithdraw: (id: string, params: RequestParams = {}) =>
       this.request<StatusDto, any>({
         path: `/api/Transfer/${id}/withdraw`,
         method: "POST",
@@ -1392,7 +1392,7 @@ export class Api<
      * @request POST:/api/Transfer/{id}/approve
      */
     transferApprove: (
-      id: number,
+      id: string,
       data: ApproveTransferRequest,
       params: RequestParams = {},
     ) =>
@@ -1413,7 +1413,7 @@ export class Api<
      * @request POST:/api/Transfer/{id}/reject
      */
     transferReject: (
-      id: number,
+      id: string,
       data: DecideRequest,
       params: RequestParams = {},
     ) =>
@@ -1465,7 +1465,7 @@ export class Api<
      * @request PUT:/api/User/{id}
      */
     userUpdateUser: (
-      id: number,
+      id: string,
       data: UpdateUserRequest,
       params: RequestParams = {},
     ) =>
@@ -1484,7 +1484,7 @@ export class Api<
      * @name UserDeleteUser
      * @request DELETE:/api/User/{id}
      */
-    userDeleteUser: (id: number, params: RequestParams = {}) =>
+    userDeleteUser: (id: string, params: RequestParams = {}) =>
       this.request<Blob, any>({
         path: `/api/User/${id}`,
         method: "DELETE",

@@ -11,7 +11,7 @@ namespace API.Controllers;
 [Authorize]
 public class TransferController(TransferService service) : ControllerBase
 {
-    private int ActorId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+    private Guid ActorId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
         ? id
         : throw new UnauthorizedAccessException("User ID not found in token.");
 
@@ -43,7 +43,7 @@ public class TransferController(TransferService service) : ControllerBase
         Respond(() => service.GetOptions(ActorId));
 
     [HttpPost]
-    [ProducesResponseType<int>(200)]
+    [ProducesResponseType<Guid>(200)]
     public IActionResult Submit([FromBody] SubmitTransferRequest request) =>
         Respond(() => service.Submit(ActorId, request.Account, request.SourceExpiresOn, request.Hours, request.Comment));
 
@@ -52,9 +52,9 @@ public class TransferController(TransferService service) : ControllerBase
     public IActionResult Mine() =>
         Respond(() => service.GetMine(ActorId));
 
-    [HttpPost("{id:int}/withdraw")]
+    [HttpPost("{id:guid}/withdraw")]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult Withdraw(int id) =>
+    public IActionResult Withdraw(Guid id) =>
         Respond(() =>
         {
             service.Withdraw(ActorId, id);
@@ -68,20 +68,20 @@ public class TransferController(TransferService service) : ControllerBase
     public IActionResult GetAll([FromQuery] string? status) =>
         Respond(() => service.GetAll(status));
 
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [Authorize(Roles = RoleNames.Accountant)]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult Approve(int id, [FromBody] ApproveTransferRequest request) =>
+    public IActionResult Approve(Guid id, [FromBody] ApproveTransferRequest request) =>
         Respond(() =>
         {
             service.Approve(ActorId, id, request.AgreementReference, request.Note);
             return new StatusDto(HolidayRequestStatuses.Approved);
         });
 
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Roles = RoleNames.Accountant)]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult Reject(int id, [FromBody] DecideRequest request) =>
+    public IActionResult Reject(Guid id, [FromBody] DecideRequest request) =>
         Respond(() =>
         {
             service.Reject(ActorId, id, request.Note);

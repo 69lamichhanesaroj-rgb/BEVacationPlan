@@ -11,7 +11,7 @@ namespace API.Controllers;
 [Authorize]
 public class LedgerController(LedgerService ledger): ControllerBase
 {
-    private int ActorId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) // This is the ID of the user making the request, extracted from the JWT token.
+    private Guid ActorId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) // This is the ID of the user making the request, extracted from the JWT token.
         ? id
         : throw new UnauthorizedAccessException("User ID not found in token.");
     
@@ -50,16 +50,16 @@ public class LedgerController(LedgerService ledger): ControllerBase
         Respond(() => ledger.GetEntries(ledger.GetEmployeeIdForUser(ActorId)));
     
     // Admin Ledger : only system owners and accountants can see any employee's ledger entries.
-    [HttpGet("{employeeId:int}/balance")]
+    [HttpGet("{employeeId:guid}/balance")]
     [Authorize(Roles = $"{RoleNames.SystemOwner},{RoleNames.Accountant}")]
     [ProducesResponseType<BalanceDto>(200)]
-    public IActionResult EmployeeBalance(int employeeId, [FromQuery]DateOnly? date) =>
+    public IActionResult EmployeeBalance(Guid employeeId, [FromQuery]DateOnly? date) =>
         Respond(() => ledger.GetBalance(employeeId, date ?? Today));
     
-    [HttpGet("{employeeId:int}/entries")]
+    [HttpGet("{employeeId:guid}/entries")]
     [Authorize(Roles = $"{RoleNames.SystemOwner},{RoleNames.Accountant}")]
     [ProducesResponseType<List<LedgerEntryDto>>(200)]
-    public IActionResult EmployeeEntries(int employeeId) =>
+    public IActionResult EmployeeEntries(Guid employeeId) =>
         Respond(() => ledger.GetEntries(employeeId));
     
     [HttpGet("me/expiry")]
@@ -67,10 +67,10 @@ public class LedgerController(LedgerService ledger): ControllerBase
     public IActionResult MyExpiry() =>
         Respond(() => ledger.GetExpiryFlags(ledger.GetEmployeeIdForUser(ActorId)));
 
-    [HttpGet("employee/{employeeId:int}/expiry")]
+    [HttpGet("employee/{employeeId:guid}/expiry")]
     [Authorize(Roles = $"{RoleNames.Accountant},{RoleNames.SystemOwner}")]
     [ProducesResponseType<List<ExpiryFlagDto>>(200)]
-    public IActionResult EmployeeExpiry(int employeeId) =>
+    public IActionResult EmployeeExpiry(Guid employeeId) =>
         Respond(() => ledger.GetExpiryFlags(employeeId));
 
 // Everything that expires within the next N days, for all current employees (default 120)

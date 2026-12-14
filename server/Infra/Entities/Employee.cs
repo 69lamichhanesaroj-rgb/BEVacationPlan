@@ -5,11 +5,11 @@ namespace Infra.Entities;
 [Table(Name = "Employees")]
 public class Employee
 {
-    [PrimaryKey, Identity]
-    public int Id { get; set; }
+    [PrimaryKey]
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     [Column(Name = "UserId"),NotNull]
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
     
     [Column(Name = "FullName"),NotNull]
     public string FullName { get; set; } = string.Empty;

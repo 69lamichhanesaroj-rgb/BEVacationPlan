@@ -11,7 +11,7 @@ namespace API.Controllers;
 [Authorize] 
 public class HolidayRequestController(HolidayRequestService service) : ControllerBase
 {
-    private int ActorId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+    private Guid ActorId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
         ? id
         : throw new UnauthorizedAccessException("User ID not found in token.");
 
@@ -44,7 +44,7 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
         Respond(() => service.Preview(ActorId, request.Account, request.StartDate, request.EndDate));
 
     [HttpPost]
-    [ProducesResponseType<int>(200)]
+    [ProducesResponseType<Guid>(200)]
     public IActionResult Submit([FromBody] SubmitHolidayRequest request) =>
         Respond(() => service.Submit(ActorId, request.Account, request.StartDate, request.EndDate, request.Comment));
 
@@ -53,9 +53,9 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
     public IActionResult Mine() =>
         Respond(() => service.GetMine(ActorId));
 
-    [HttpPost("{id:int}/withdraw")]
+    [HttpPost("{id:guid}/withdraw")]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult Withdraw(int id) =>
+    public IActionResult Withdraw(Guid id) =>
         Respond(() =>
         {
             service.Withdraw(ActorId, id);
@@ -70,20 +70,20 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
     public IActionResult GetAll([FromQuery] string? status) =>
         Respond(() => service.GetAll(status));
     
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [Authorize(Roles = RoleNames.Accountant)]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult Approve(int id, [FromBody] DecideRequest? request) =>
+    public IActionResult Approve(Guid id, [FromBody] DecideRequest? request) =>
         Respond(() =>
         {
             service.Approve(ActorId, id, request?.Note);
             return new StatusDto(HolidayRequestStatuses.Approved);
         });
 
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Roles = RoleNames.Accountant)]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult Reject(int id, [FromBody] DecideRequest request) =>
+    public IActionResult Reject(Guid id, [FromBody] DecideRequest request) =>
         Respond(() =>
         {
             service.Reject(ActorId, id, request.Note);
@@ -91,38 +91,38 @@ public class HolidayRequestController(HolidayRequestService service) : Controlle
         });
     
     
-    [HttpPost("{id:int}/cancel-request")]
+    [HttpPost("{id:guid}/cancel-request")]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult RequestCancellation(int id, [FromBody] CancellationReasonRequest request) =>
+    public IActionResult RequestCancellation(Guid id, [FromBody] CancellationReasonRequest request) =>
         Respond(() =>
         {
             service.RequestCancellation(ActorId, id, request.Reason);
             return new StatusDto(HolidayRequestStatuses.CancellationRequested);
         });
 
-    [HttpPost("{id:int}/approve-cancellation")]
+    [HttpPost("{id:guid}/approve-cancellation")]
     [Authorize(Roles = RoleNames.Accountant)]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult ApproveCancellation(int id, [FromBody] DecideRequest? request) =>
+    public IActionResult ApproveCancellation(Guid id, [FromBody] DecideRequest? request) =>
         Respond(() =>
         {
             service.ApproveCancellation(ActorId, id, request?.Note);
             return new StatusDto(HolidayRequestStatuses.Cancelled);
         });
 
-    [HttpPost("{id:int}/deny-cancellation")]
+    [HttpPost("{id:guid}/deny-cancellation")]
     [Authorize(Roles = RoleNames.Accountant)]
     [ProducesResponseType<StatusDto>(200)]
-    public IActionResult DenyCancellation(int id, [FromBody] DecideRequest request) =>
+    public IActionResult DenyCancellation(Guid id, [FromBody] DecideRequest request) =>
         Respond(() =>
         {
             service.DenyCancellation(ActorId, id, request.Note);
             return new StatusDto(HolidayRequestStatuses.Approved);
         });
 
-    [HttpGet("{id:int}/events")]
+    [HttpGet("{id:guid}/events")]
     [ProducesResponseType<List<RequestEventDto>>(200)]
-    public IActionResult Events(int id)
+    public IActionResult Events(Guid id)
     {
         var seeAll = User.IsInRole(RoleNames.Accountant) || User.IsInRole(RoleNames.SystemOwner);
         return Respond(() => service.GetEvents(ActorId, seeAll, id));

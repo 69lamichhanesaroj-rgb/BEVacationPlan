@@ -5,11 +5,11 @@ namespace Infra.Entities;
 [Table(Name = "TransferRequests")]
 public class TransferRequest
 {
-    [PrimaryKey, Identity]
-    public int Id { get; set; }
+    [PrimaryKey]
+    public Guid Id { get; set; } = Guid.NewGuid();
 
     [Column(Name = "EmployeeId"), NotNull]
-    public int EmployeeId { get; set; }
+    public Guid EmployeeId { get; set; }
 
     [Column(Name = "Account"), NotNull]
     public string Account { get; set; } = string.Empty;
@@ -30,7 +30,7 @@ public class TransferRequest
     public DateTime CreatedAtUtc { get; set; }
 
     [Column(Name = "DecidedByUserId")]
-    public int? DecidedByUserId { get; set; }
+    public Guid? DecidedByUserId { get; set; }
 
     [Column(Name = "DecidedAtUtc")]
     public DateTime? DecidedAtUtc { get; set; }

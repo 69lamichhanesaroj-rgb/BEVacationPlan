@@ -5,11 +5,11 @@ namespace Infra.Entities;
 [Table(Name = "LedgerEntries")]
 public class LedgerEntry
 {
-    [PrimaryKey, Identity]
-    public int Id { get; set; }
+    [PrimaryKey]
+    public Guid Id { get; set; } = Guid.NewGuid();
     
     [Column(Name = "EmployeeId"), NotNull]
-    public int EmployeeId { get; set; }
+    public Guid EmployeeId { get; set; }
     
     [Column(Name = "Account"), NotNull] // week 1-5 or week 6
     public string Account { get; set; } = string.Empty;
@@ -25,7 +25,7 @@ public class LedgerEntry
     public int Hundredths { get; set; }
 
     [Column(Name = "RequestId")]   // null = posted by the system
-    public int? RequestId { get; set; }
+    public Guid? RequestId { get; set; }
     
     [Column(Name = "CreatedAtUtc"), NotNull]
     public DateTime CreatedAtUtc { get; set; }
@@ -34,7 +34,7 @@ public class LedgerEntry
     public string Note { get; set; } = string.Empty;
     
     [Column(Name = "CreatedByUserId")]
-    public int? CreatedByUserId { get; set; }
+    public Guid? CreatedByUserId { get; set; }
     
     [Column(Name = "ExpiresOn")]
     public DateOnly? ExpiresOn { get; set; } // the last day these hours can be used (set on accruals and settlements)

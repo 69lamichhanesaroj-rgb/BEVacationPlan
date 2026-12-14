@@ -1,7 +1,7 @@
 import type { BalanceLineDto, EmployeeDto, HolidayRequestDto, HolidayRuleDto, NonWorkingDayDto } from "@/api/Api";
 
 export type Role = "employee" | "accountant" | "admin";
-export interface User { id: number; email: string; role: Role }
+export interface User { id: string; email: string; role: Role }
 
 export type Account = "Week15" | "Week6";
 
@@ -18,8 +18,8 @@ export type HolidayRequest = HolidayRequestDto;
 export type EmployeeWithBalances = EmployeeDto & { balances: BalanceLineDto[] };
 
 export interface TransferRequest {
-    id: number;
-    employeeId: number;
+    id: string;
+    employeeId: string;
     employeeName: string;
     account: Account;
     hours: number;
@@ -29,7 +29,7 @@ export interface TransferRequest {
 
 // A fake employee, only used by the work schedules until the backend has them
 export interface Employee {
-    id: number;
+    id: string;
     name: string;
 }
 
@@ -51,20 +51,20 @@ export function workDayText(day: WorkDay | undefined): string {
 }
 
 export interface WorkSchedule {
-    id: number;
-    employeeId: number;
+    id: string;
+    employeeId: string;
     effectiveFrom: string;
     days: WorkDay[]; // Monday to Friday
 }
 
 export interface WorkScheduleInput {
-    employeeId: number;
+    employeeId: string;
     effectiveFrom: string;
     days: WorkDay[];
 }
 
 export interface HistoryEntry {
-    id: number;
+    id: string;
     date: string;
     text: string;
 }

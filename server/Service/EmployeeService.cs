@@ -8,7 +8,7 @@ namespace Service;
 
 public class EmployeeService(AppDataConnection db, UserService userService)
 {
-    public int CreateEmployee(CreateEmployeeRequest request)
+    public Guid CreateEmployee(CreateEmployeeRequest request)
     {
         if (request.HireDate == default)  // default means missing
             throw new ArgumentException("Hire date must be provided.");   
@@ -22,13 +22,14 @@ public class EmployeeService(AppDataConnection db, UserService userService)
         var userId = userService.CreateUser(request.Email, employeeRole.Id, request.Password); //create the login with hashed password and returns a new  user id
 
         // Create the EMPLOYEE PROFILE linked to that login (UserId).
-        // InsertWithInt32Identity = insert the row AND give back the id the database assigned.
-        var employeeId = db.InsertWithInt32Identity(new Employee
+        var employee = new Employee
         {
             UserId = userId,
             FullName = request.FullName.Trim(),
             HireDate = request.HireDate
-        });
+        };
+        db.Insert(employee);
+        var employeeId = employee.Id;
 
         // The first schedule starts on the Monday of the week of the hire date, or on the hire date itself if it is a Monday.
         var validFrom = MondayOnOrBefore(request.HireDate);
@@ -68,7 +69,7 @@ public class EmployeeService(AppDataConnection db, UserService userService)
             .ToList();
     }
 
-    public void DeactivateEmployee(int employeeId, DateOnly endDate)
+    public void DeactivateEmployee(Guid employeeId, DateOnly endDate)
     {
         // SingleOrDefault gives null when nothing is found.
         var employee = db.Employees.SingleOrDefault(e => e.Id == employeeId)

@@ -44,7 +44,7 @@ public class HolidayRequestService(
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
     
     //
-    public RequestPreviewDto Preview(int userId, string account, DateOnly start, DateOnly end)
+    public RequestPreviewDto Preview(Guid userId, string account, DateOnly start, DateOnly end)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         var e = Evaluate(employeeId,account, start, end);
@@ -53,7 +53,7 @@ public class HolidayRequestService(
             e.AvailableAfter, e.Problems.Count == 0, e.Problems);
     }
 
-    public int Submit(int userId, string account, DateOnly start, DateOnly end, string? comment)
+    public Guid Submit(Guid userId, string account, DateOnly start, DateOnly end, string? comment)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         var e = Evaluate(employeeId, account, start, end); // the server checks again, never trust the client
@@ -63,7 +63,7 @@ public class HolidayRequestService(
         var cleanComment = CleanNote(comment);
         using var transaction = db.BeginTransaction();
         
-        var id = db.InsertWithInt32Identity(new HolidayRequest
+        var holidayRequest = new HolidayRequest
         {
             EmployeeId = employeeId,
             Account = account,
@@ -73,13 +73,15 @@ public class HolidayRequestService(
             Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
             Status = HolidayRequestStatuses.Pending,
             CreatedAtUtc = DateTime.UtcNow
-        });
+        };
+        db.Insert(holidayRequest);
+        var id = holidayRequest.Id;
         AddEvent(id, HolidayRequestEventTypes.Submitted, userId, cleanComment);
         transaction.Commit();
         return id;
     }
     
-    public void Withdraw(int userId, int requestId)
+    public void Withdraw(Guid userId, Guid requestId)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         
@@ -101,14 +103,14 @@ public class HolidayRequestService(
         transaction.Commit();
     }
     
-    public List<HolidayRequestDto> GetMine(int userId)
+    public List<HolidayRequestDto> GetMine(Guid userId)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         return ToDtos(db.HolidayRequests.Where(r => r.EmployeeId == employeeId).ToList());
     }
 
     // how long can i take off ?
-    public OutlookDto OutLook(int userId, string account, DateOnly start)
+    public OutlookDto OutLook(Guid userId, string account, DateOnly start)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         // The first check also validates the input(account,start date)
@@ -187,7 +189,7 @@ public class HolidayRequestService(
         
     }
     
-public void Approve(int accountantUserId, int requestId, string? note)
+public void Approve(Guid accountantUserId, Guid requestId, string? note)
 {
     var request = db.HolidayRequests.SingleOrDefault(r => r.Id == requestId)
                   ?? throw new KeyNotFoundException("Request not found.");
@@ -242,7 +244,7 @@ public void Approve(int accountantUserId, int requestId, string? note)
     transaction.Commit();   // ledger entry + new status together
 }
 
-public void Reject(int accountantUserId, int requestId, string? note)
+public void Reject(Guid accountantUserId, Guid requestId, string? note)
 {
     if (string.IsNullOrWhiteSpace(note))
         throw new ArgumentException("A reason is required when rejecting a request.");
@@ -268,7 +270,7 @@ public void Reject(int accountantUserId, int requestId, string? note)
 }
 
 // The employee ask accountant for request cancellation for approved holiday. Nothing changes in the ledger yet.
-public void RequestCancellation(int userId, int requestId, string reason)
+public void RequestCancellation(Guid userId, Guid requestId, string reason)
 {
     var employeeId = ledger.GetEmployeeIdForUser(userId);
 
@@ -292,7 +294,7 @@ public void RequestCancellation(int userId, int requestId, string reason)
 }
 
 // The accountant says yes and the hours come back.
-public void ApproveCancellation(int accountantUserId, int requestId, string? note)
+public void ApproveCancellation(Guid accountantUserId, Guid requestId, string? note)
 {
     var request = db.HolidayRequests.SingleOrDefault(r => r.Id == requestId)
                   ?? throw new KeyNotFoundException("Request not found.");
@@ -334,7 +336,7 @@ public void ApproveCancellation(int accountantUserId, int requestId, string? not
 }
 
 // The accountant says NO: the holiday stays approved, and the reason is recorded.
-public void DenyCancellation(int accountantUserId, int requestId, string? note)
+public void DenyCancellation(Guid accountantUserId, Guid requestId, string? note)
 {
     if (string.IsNullOrWhiteSpace(note))
         throw new ArgumentException("A reason is required when denying a cancellation.");
@@ -356,7 +358,7 @@ public void DenyCancellation(int accountantUserId, int requestId, string? note)
 }
 
 // Employees see their own requests,the accountant and owner see all.
-public List<RequestEventDto> GetEvents(int userId, bool seeAll, int requestId)
+public List<RequestEventDto> GetEvents(Guid userId, bool seeAll, Guid requestId)
 {
     var request = db.HolidayRequests.SingleOrDefault(r => r.Id == requestId)
                   ?? throw new KeyNotFoundException("Request not found.");
@@ -367,12 +369,12 @@ public List<RequestEventDto> GetEvents(int userId, bool seeAll, int requestId)
     var users = db.Users.ToList().ToDictionary(u => u.Id, u => u.Email);
 
     return db.HolidayRequestEvents.Where(e => e.RequestId == requestId).ToList()
-        .OrderBy(e => e.AtUtc).ThenBy(e => e.Id)
+        .OrderBy(e => e.AtUtc)
         .Select(e => new RequestEventDto(e.EventType, users.GetValueOrDefault(e.ByUserId, "?"), e.AtUtc, e.Note))
         .ToList();
 }
 
-    private Evaluation Evaluate(int employeeId, string account, DateOnly start, DateOnly end, int? excludeRequestId = null)
+    private Evaluation Evaluate(Guid employeeId, string account, DateOnly start, DateOnly end, Guid? excludeRequestId = null)
     {
         var today = Today;
 
@@ -503,7 +505,7 @@ public List<RequestEventDto> GetEvents(int userId, bool seeAll, int requestId)
         
         
     }
-    private void AddEvent(int requestId, string eventType, int byUserId, string? note)
+    private void AddEvent(Guid requestId, string eventType, Guid byUserId, string? note)
     {
         db.Insert(new HolidayRequestEvent
         {

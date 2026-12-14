@@ -25,7 +25,7 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
 
     [HttpPost]
     [Authorize(Roles = RoleNames.SystemOwner)]
-    [ProducesResponseType<int>(200)]
+    [ProducesResponseType<Guid>(200)]
     public IActionResult CreateEmployee([FromBody] CreateEmployeeRequest request)
     {
         try
@@ -43,9 +43,9 @@ public class EmployeeController(EmployeeService employeeService) : ControllerBas
         }
     }
     
-    [HttpPost("{id:int}/deactivate")]
+    [HttpPost("{id:guid}/deactivate")]
     [Authorize(Roles = RoleNames.SystemOwner)]
-    public IActionResult Deactivate(int id, [FromBody] DeactivateEmployeeRequest request)
+    public IActionResult Deactivate(Guid id, [FromBody] DeactivateEmployeeRequest request)
     {
         try
         {
