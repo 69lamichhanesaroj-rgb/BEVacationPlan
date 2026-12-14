@@ -48,6 +48,8 @@ A web application for managing employee holiday at Business Esbjerg. It keeps a 
  ## 4. Security
  
 - **Passwords:** Argon2id with 32 MiB memory, 4 iterations, parallelism 1, a random 16-byte salt per user and a 32-byte hash. Only hash and salt are stored. Verification uses constant-time comparison.
+  <img width="677" height="302" alt="image" src="https://github.com/user-attachments/assets/a9eecce5-f816-4a50-8ce7-057bad1e106c" />
+
 - **Login:** `POST /api/Auth/login` returns a JWT (HS256) that lasts 15 minutes. The API validates signature, issuer, audience and lifetime, with no clock skew, and reads the role claim.
 - **CORS:** only the origin in `Cors:Origin` may call the API from a browser.
 - **Startup check:** the app refuses to start if `Jwt:Key` is shorter than 32 bytes.
