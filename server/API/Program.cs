@@ -3,6 +3,7 @@ using Infra.Entities;
 using LinqToDB;
 using LinqToDB.Data;
 using LinqToDB.DataProvider.SQLite;
+using Microsoft.AspNetCore.Diagnostics;
 using Service;
 using Service.DemoData;
 using Service.Security;
@@ -95,7 +96,13 @@ var app = builder.Build(); // before this line we register the services and this
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDataConnection>();
-    
+
+    // WAL journal mode is stored in the database file, so it applies to every connection opened
+    // later. It lets readers keep working while a writer commits: without it, the client dashboard's
+    // parallel API calls collide with the first balance calculation's writes, and SQLite fails with
+    // "database is locked".
+    db.Execute("PRAGMA journal_mode=WAL;");
+
     db.CreateTable<Role>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     db.CreateTable<User>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
     db.CreateTable<Employee>(statementHeader: "CREATE TABLE IF NOT EXISTS {0}");
@@ -127,6 +134,23 @@ using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<SeedHolidayRule>().Seed();
 }
 
+
+// Unhandled exceptions become a JSON { message } body, so the React client always gets something
+// it can parse (the browser receives plain-text exception dumps otherwise). The exception itself
+// is written to the console instead of being sent to the browser.
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+        context.RequestServices
+            .GetRequiredService<ILogger<Program>>()
+            .LogError(exception, "Unhandled exception while processing {Path}", context.Request.Path);
+
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await context.Response.WriteAsJsonAsync(new { message = "Something went wrong, please try again." });
+    });
+});
 
 // Middleware order matters, CORS - authentication (who are you?) - authorization (are you allowed?)
 app.UseCors();

@@ -36,6 +36,13 @@ public class ApiFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        File.Delete(dbPath);
+        try
+        {
+            File.Delete(dbPath);
+            // With WAL mode (enabled in Program.cs) SQLite keeps two side files next to the database.
+            File.Delete(dbPath + "-wal");
+            File.Delete(dbPath + "-shm");
+        }
+        catch (IOException) { } // never let cleanup fail a test
     }
 }
