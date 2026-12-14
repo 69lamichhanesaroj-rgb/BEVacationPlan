@@ -3,9 +3,26 @@ import type { Role, User } from "@/Types";
 
 // The logged in user and their token are kept in localStorage, so a page reload keeps you logged in.
 
+
+// A JWT is three base64 parts; the middle one holds "exp" (expiry, in seconds)
+function isExpired(token: string): boolean {
+    try {
+        const payload = JSON.parse(atob(token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/")));
+        return payload.exp * 1000 < Date.now();
+    } catch {
+        return true; // not a readable token, treat it as expired
+    }
+}
 export function getSavedUser(): User | null {
+    const token = localStorage.getItem("token");
     const json = localStorage.getItem("user");
-    return json ? JSON.parse(json) : null;
+
+    // No token, or an expired one. forget the saved login so the app starts at /login
+    if (!token || !json || isExpired(token)) {
+        clearLogin();
+        return null;
+    }
+    return JSON.parse(json);
 }
 
 export function saveLogin(token: string, user: User) {
@@ -35,6 +52,9 @@ async function fetchWithToken(input: RequestInfo | URL, init: RequestInit = {}) 
     if (response.status === 401 && token) {
         clearLogin();
         window.location.href = "/login";
+        // The page is leaving. Never resolving stops the generated client from
+        // trying to parse the empty 401 body and throwing the JSON error.
+        return new Promise<Response>(() => {});
     }
     return response;
 }
