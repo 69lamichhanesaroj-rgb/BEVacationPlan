@@ -60,8 +60,11 @@ async function fetchWithToken(input: RequestInfo | URL, init: RequestInit = {}) 
     return response;
 }
 
-// Where the backend runs, change this when the API is deployed
-const apiUrl = "http://localhost:5251";
+// Where the backend runs: the local API while developing (and in the E2E tests),
+// the deployed API on Fly otherwise. Change the Fly address if you rename the app in server/fly.toml.
+const apiUrl = window.location.hostname === "localhost"
+    ? "http://localhost:5251"
+    : "https://bevacationplan-api.fly.dev";
 
 export const api = new Api({
     baseUrl: apiUrl,
