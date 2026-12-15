@@ -20,13 +20,18 @@ export function EmployeeMain({ me, onLogout }: Props) {
     const [holidays, setHolidays] = useState<string[]>([]);
 
     async function load() {
-        setRequests(await api.holidayRequestMine());
-        const days = await api.nonWorkingDayGetRange();
+        // Start all requests at the same time instead of one after the other
+        const [mine, days, transferList, obstacleList, calendar] = await Promise.all([
+            api.holidayRequestMine(),
+            api.nonWorkingDayGetRange(),
+            api.transferMine(),
+            api.obstacleMine(),
+            loadCalendar(),
+        ]);
+        setRequests(mine);
         setHolidays(days.map((d) => d.date));
-        setTransfers(await api.transferMine());
-        setObstacles(await api.obstacleMine());
-
-        const calendar = await loadCalendar();
+        setTransfers(transferList);
+        setObstacles(obstacleList);
         setAbsences(calendar.absences);
         setCalendarDays(calendar.days);
     }

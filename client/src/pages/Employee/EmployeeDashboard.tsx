@@ -10,7 +10,7 @@ type Props = { requests: HolidayRequest[]; transfers: TransferRequest[]; obstacl
 
 export function EmployeeDashboard({ requests, transfers, obstacles, onSaved }: Props) {
     const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-    const [balances, setBalances] = useState<BalanceLineDto[]>([]);
+    const [balances, setBalances] = useState<BalanceLineDto[] | null>(null);
     const [showTransfer, setShowTransfer] = useState(false);
 
     async function loadBalances() {
@@ -30,7 +30,7 @@ export function EmployeeDashboard({ requests, transfers, obstacles, onSaved }: P
                     <h3>My balance</h3>
                     <p className="hint">Pick a date to see how much holiday you will have on that day.</p>
                 </div>
-                <input className="date-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                <input className="date-input" type="date" aria-label="Date for the balance" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <BalanceCards balances={balances} />
 

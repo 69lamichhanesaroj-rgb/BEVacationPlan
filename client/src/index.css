@@ -1,5 +1,19 @@
 @import "react-day-picker/style.css";
 
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/poppins/files/poppins-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/poppins/files/poppins-latin-600-normal.woff2") format("woff2");
+}
 /* Design tokens */
 
 :root {
@@ -8,10 +22,10 @@
   --surface-muted: #faf7f2;
   --surface-hover: #fffaf5;
   --text: #2c2a27;
-  --muted: #8a837b;
+  --muted: #6b655e;
   --border: #e9e4dd;
   --border-strong: #d9d3cc;
-  --accent: #ce6b4c;
+  --accent: #b4492a;
   --accent-soft: #fdf1ec;
   --approved: #2f9e5f;
   --approved-soft: #eaf7ee;

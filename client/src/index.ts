@@ -3,6 +3,9 @@ import index from "./index.html";
 
 const server = serve({
     routes: {
+        // A real robots.txt, so crawlers do not get the React page instead.
+        "/robots.txt": new Response("User-agent: *\nAllow: /\n", { headers: { "Content-Type": "text/plain" } }),
+
         // Serve index.html for all routes.
         "/*": index,
     },
