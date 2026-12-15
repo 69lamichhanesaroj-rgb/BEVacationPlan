@@ -1,5 +1,6 @@
 # BE Vaccation - Holiday Management System
-Group: BE Group | Semester: 3rd
+Group: BE Group | Semester: 3rd \
+Hosted: https://github.com/69lamichhanesaroj-rgb/BEVacationPlan
 
 BE Vacation is a web-based holiday management system developed for Business Esbjerg. The application allows employees to manage their holiday requests and view their available holiday hours. Accountants can review and approve holiday requests, while the system owner can manage employees, users, holiday rules and company calendars.
 
