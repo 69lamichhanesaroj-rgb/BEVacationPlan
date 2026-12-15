@@ -280,9 +280,15 @@ An employee's work schedule can change, and the rules in the Holiday Act may cha
 
 Work schedules are saved as versions with a ValidFrom date. EmployeeService.WeeklyHoursOn selects the latest version that started on or before the date being calculated.
 
+<img width="824" height="209" alt="image" src="https://github.com/user-attachments/assets/f0a1d275-22f3-43fa-967b-a72272a671ec" />
+
+
 Holiday rules follow the same approach. HolidayRuleService.GetValue returns the rule with the latest EffectiveFrom date that has already taken effect. New values are added as new rows; old ones are not overwritten.
 
 Hours are stored as integer hundredths, so 15.39 hours is saved as 1539. The ToHundredths method applies the same rounding rule everywhere, rounding half values up. An incomplete month is calculated by calendar day, while a full month uses the monthly rule.
+
+<img width="382" height="83" alt="image" src="https://github.com/user-attachments/assets/1c7beb5a-0c69-49dc-b33b-8c126f3d18d2" />
+
 
 
 ### Challenge 2: A balance we can explain, and cancelling a holiday
@@ -292,6 +298,20 @@ Accountants need to understand how each balance was calculated. Changing a balan
 ### How we solved it.
 
 The ledger only grows: entries are inserted but never updated or deleted. Approving a request adds a negative Taken entry. Cancelling it adds a positive Restored entry for the same dates and amount, balancing the original entry exactly.
+
+<img width="566" height="395" alt="image" src="https://github.com/user-attachments/assets/53448ced-e141-4926-9740-3e58985024c4" />
+
+
+
+
+<img width="502" height="366" alt="image" src="https://github.com/user-attachments/assets/4dcf0ea2-5469-4b97-871b-4b5fd1b2e969" />
+
+
+
+
+
+<img width="479" height="416" alt="image" src="https://github.com/user-attachments/assets/617f5965-e77e-4760-8006-8cf0e112fa2d" />
+
 
 Each request also has an event log recording who did what and when. Ledger changes and request-status changes are saved in one transaction, so both succeed or both fail.
 
@@ -304,23 +324,21 @@ Earned hours have different expiry dates. Weeks 1–5 can be used until 31 Decem
 
 LedgerService.ReplayLots replays ledger entries in date order and groups hours into “lots” by expiry date. Holiday is deducted from the lot that expires first (FIFO). Hours are only used once they are available, so week-6 hours are skipped until 1 May.
 
+
+<img width="574" height="428" alt="image" src="https://github.com/user-attachments/assets/067fb887-2123-47e4-acc6-92003e1c938c" />
+
+
+
+
+
+<img width="425" height="400" alt="image" src="https://github.com/user-attachments/assets/201b249d-967f-4ee7-9ddb-cec8d312c1ed" />
+
+
 If there are not enough hours to cover a request, the shortfall becomes a debt for weeks 1–5. Future accruals pay that debt back first. Expired hours are posted automatically on the day after their expiry date, either as PaidOut or Forfeited.
 
 BringUpToDate handles this when a balance is viewed and can safely run more than once. Unique indexes in Program.cs prevent duplicate accrual or settlement entries, even if the application code has a bug.
 
-
-### Challenge 4: Never promising the same hours twice
-
-A request needs to be checked when it is previewed, submitted and approved. Other requests may be submitted or approved in the meantime, changing the available balance.
-
-### How we solved it.
-The private method HolidayRequestService.Evaluate contains the checks used by Preview, Submit and Approve. This keeps the rules in one place, and the server does not rely on client-side validation alone.
-
-Pending requests are not yet in the ledger, so their hours are reserved when the system calculates availability. At approval, Evaluate runs again using current data. The request is excluded from its own check with excludeRequestId, so it is not counted against itself.
-
-The evaluation also checks overlapping requests, the debt limit and whether the balance on 31 August would be negative. Errors use consistent status codes: 400 for invalid input, 409 for a conflict with the current state and 404 when an item cannot be found.
-
-The “how long can I take off?” feature (OutLook) uses a binary search to find the end date rather than checking each day individually.
+<img width="844" height="132" alt="image" src="https://github.com/user-attachments/assets/d01a4fb7-9263-4492-b693-19e146bf1eaa" />
 
 
 
