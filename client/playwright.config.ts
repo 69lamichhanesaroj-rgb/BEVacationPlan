@@ -7,7 +7,14 @@ const dbPath = path.join(os.tmpdir(), "holiday-e2e.db");
 
 // Fresh database every run — otherwise last run's approved requests
 // block this run's submissions (overlap → Submit stays disabled).
-try { fs.rmSync(dbPath, { force: true }); } catch {}
+// Playwright loads this file again in every test worker, after the API has started. Only the main
+// process (no TEST_WORKER_INDEX) may delete, or the workers delete the database the API is using.
+if (!process.env.TEST_WORKER_INDEX) {
+    // WAL mode keeps two side files next to the database
+    for (const file of [dbPath, dbPath + "-wal", dbPath + "-shm"]) {
+        try { fs.rmSync(file, { force: true }); } catch {}
+    }
+}
 
 export default defineConfig({
     testDir: "./e2e",
