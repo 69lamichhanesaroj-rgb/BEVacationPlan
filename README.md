@@ -487,11 +487,24 @@ Branches were created for individual features and merged into master through pul
  
 | | Lighthouse |
 |---|---|
-| Before |  <img width="590" height="407" alt="before1" src="https://github.com/user-attachments/assets/dda4b66e-3690-423b-99ce-c2d2ac81321e" />  <img width="569" height="335" alt="before2" src="https://github.com/user-attachments/assets/a79739da-5dd4-4744-a095-7234501f5aaf" /> 
- |
-| After | **[FILL IN with after images from lighthouse]**  |
- 
-What was changed between the two runs: **[FILL IN]** (for example: fewer font weights, smaller bundle, no unneeded requests, caching).
+| Before | <img width="460" alt="Lighthouse before, scores and metrics" src="https://github.com/user-attachments/assets/dda4b66e-3690-423b-99ce-c2d2ac81321e" /><br><img width="460" alt="Lighthouse before, insights and diagnostics" src="https://github.com/user-attachments/assets/a79739da-5dd4-4744-a095-7234501f5aaf" /> |
+| After | <img width="460" alt="Lighthouse after" src="https://github.com/user-attachments/assets/ed81cdd8-e62d-4368-884f-f5f0a944bc05" /> |
+
+
+
+**What was changed between the two runs:**
+
+We used Claude to help us read the Lighthouse report, understand what each warning meant, and fix it. We applied and tested the changes ourselves.
+
+- **Fonts.** Our CSS was 356 KB because it also loaded fonts for languages we don't use. Now we load only the Latin font for the two weights we use, and the CSS is 45 KB.
+- **Page jumping.** The balance cards appeared late and pushed the page down (layout shift 0.253). Now we show two empty cards of the same size while the data loads.
+- **Loading.** The employee page asked the server for five things one after another. Now all five requests start at the same time.
+- **SEO.** We added a page description and a real `robots.txt`.
+- **Accessibility.** We made our grey and orange text darker so it is easier to read (contrast 3.6 became above 5, the minimum is 4.5), and we added a label to the date field.
+
+**Note:** the first run was on the development server, and the second on the production build, which is how the system would really run. So part of the better score comes from that.
+
+**Why it matters for sustainability:** every new visitor now downloads 45 KB of CSS instead of 356 KB. Less data means less energy and a faster page on a slow connection.
 
 
 ## 12. Further work
