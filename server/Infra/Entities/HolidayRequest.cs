@@ -39,5 +39,5 @@ public class HolidayRequest
     public DateTime? DecidedAtUtc { get; set; }
 
     [Column(Name = "DecisionNote")]
-    public string? DecisionNote { get; set; }                // the accountant's reason (Step 13)
+    public string? DecisionNote { get; set; }                // the accountant's reason
 }

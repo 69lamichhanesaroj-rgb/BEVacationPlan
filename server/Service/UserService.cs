@@ -22,7 +22,7 @@ public class UserService(AppDataConnection db, HashingPassword hp, ChangeLogServ
                 select new UserDto(u.Id, u.Email, r.RoleName)).SingleOrDefault();
     }
 
-    // NEW (was missing from Step 7): only ONE accountant and ONE system owner may exist.
+    //only ONE accountant and ONE system owner may exist.
     // exceptUserId = the user we are saving, so the current holder can keep their own role.
     private void EnsureRoleIsFree(Guid roleId, Guid exceptUserId)
     {

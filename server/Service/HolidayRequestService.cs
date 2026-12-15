@@ -13,7 +13,7 @@ public static class HolidayRequestStatuses
     public const string Rejected = "Rejected";
     public const string Withdrawn = "Withdrawn";
     public const string CancellationRequested = "CancellationRequested"; // approved, but the employee asked to cancel it
-    public const string Cancelled = "Cancelled"; // the accountant agreed: the hours were given back
+    public const string Cancelled = "Cancelled"; // the accountant agreed and the hours were given back
 
     // Statuses where the dates are still taken, they block overlapping requests and company-day removal.
     public static bool BlocksDates(string status) =>
@@ -44,7 +44,7 @@ public class HolidayRequestService(
     
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
     
-    //
+    
     public RequestPreviewDto Preview(Guid userId, string account, DateOnly start, DateOnly end)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
@@ -86,7 +86,7 @@ public class HolidayRequestService(
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
         
-        // Filtering on EmployeeId too: a user can only withdraw their own requests, not someone else's.
+        // Filtering on EmployeeId too, a user can only withdraw their own requests, not someone else's.
         var request = db.HolidayRequests.SingleOrDefault(r => r.Id == requestId && r.EmployeeId == employeeId)
             ?? throw new InvalidOperationException("Request not found.");
             
@@ -110,7 +110,7 @@ public class HolidayRequestService(
         return ToDtos(db.HolidayRequests.Where(r => r.EmployeeId == employeeId).ToList());
     }
 
-    // how long can i take off ?
+    // to know how long can i take off ?
     public OutlookDto OutLook(Guid userId, string account, DateOnly start)
     {
         var employeeId = ledger.GetEmployeeIdForUser(userId);
@@ -141,7 +141,7 @@ public class HolidayRequestService(
         if (Fits(first))
         {
             var high = start.AddDays(364); // the longest request we allow
-            // Binary search: try the middle. If it fits, the answer is there or later. If not, it is earlier.
+            // Binary search, try the middle. If it fits, the answer is there or later. If not, it is earlier.
             while (low < high)
             {
                 var mid = low.AddDays((high.DayNumber - low.DayNumber + 1) / 2);   // rounded up, so the loop always moves
@@ -202,7 +202,7 @@ public void Approve(Guid accountantUserId, Guid requestId, string? note)
     if (request.StartDate < Today)
         throw new InvalidOperationException("This holiday has already started. Reject it instead.");
 
-    // Check everything again with today's facts. The request must not count against itself.
+    // Check everything again. The request must not count against itself.
     Evaluation e;
     try
     {
@@ -226,7 +226,7 @@ public void Approve(Guid accountantUserId, Guid requestId, string? note)
         Account = request.Account,
         EntryType = LedgerEntryTypes.Taken,
         EntryDate = request.StartDate,
-        Hundredths = -e.Hundredths, // NEGATIVE: this is what lowers the balance
+        Hundredths = -e.Hundredths, // NEGATIVE because this is what lowers the balance
         RequestId = request.Id,
         Note = string.Create(CultureInfo.InvariantCulture,
             $"Holiday {request.StartDate:yyyy-MM-dd} to {request.EndDate:yyyy-MM-dd}"),
@@ -242,7 +242,7 @@ public void Approve(Guid accountantUserId, Guid requestId, string? note)
     db.Update(request);
     AddEvent(requestId, HolidayRequestEventTypes.Approved, accountantUserId, request.DecisionNote);
 
-    transaction.Commit();   // ledger entry + new status together
+    transaction.Commit();   // ledger entry and new status together
 }
 
 public void Reject(Guid accountantUserId, Guid requestId, string? note)
@@ -312,7 +312,7 @@ public void ApproveCancellation(Guid accountantUserId, Guid requestId, string? n
         throw new InvalidOperationException(
             "This holiday has already started, so it can no longer be cancelled. Deny the cancellation instead.");
 
-    // The entry we are undoing: the "Taken" row that approval wrote.
+    // The entry we are undoing, the "Taken" row that approval wrote.
     var taken = db.LedgerEntries.ToList()
                     .SingleOrDefault(e => e.RequestId == request.Id && e.EntryType == LedgerEntryTypes.Taken)
                 ?? throw new InvalidOperationException("The ledger entry for this holiday was not found.");
@@ -324,8 +324,8 @@ public void ApproveCancellation(Guid accountantUserId, Guid requestId, string? n
         EmployeeId = request.EmployeeId,
         Account = taken.Account,
         EntryType = LedgerEntryTypes.Restored,
-        EntryDate = taken.EntryDate,            // the SAME date as "Taken": the two cancel out exactly
-        Hundredths = -taken.Hundredths,         // positive: the hours come back
+        EntryDate = taken.EntryDate,            // the same date as "Taken", the two cancel out exactly
+        Hundredths = -taken.Hundredths,         // positive because the hours come back
         RequestId = request.Id,
         Note = string.Create(CultureInfo.InvariantCulture,
             $"Cancelled holiday {request.StartDate:yyyy-MM-dd} to {request.EndDate:yyyy-MM-dd}"),
@@ -337,10 +337,10 @@ public void ApproveCancellation(Guid accountantUserId, Guid requestId, string? n
     db.Update(request);
     AddEvent(request.Id, HolidayRequestEventTypes.CancellationApproved, accountantUserId, CleanNote(note));
 
-    transaction.Commit();   // ledger entry + status 
+    transaction.Commit();   // ledger entry and status 
 }
 
-// The accountant says NO: the holiday stays approved, and the reason is recorded.
+// The accountant says No and the holiday stays approved, and the reason is recorded.
 public void DenyCancellation(Guid accountantUserId, Guid requestId, string? note)
 {
     if (string.IsNullOrWhiteSpace(note))
@@ -355,7 +355,7 @@ public void DenyCancellation(Guid accountantUserId, Guid requestId, string? note
 
     using var transaction = db.BeginTransaction();
 
-    request.Status = HolidayRequestStatuses.Approved;     // back to approved: the ledger was never touched
+    request.Status = HolidayRequestStatuses.Approved;     // back to approved, the ledger was never touched
     db.Update(request);
     AddEvent(request.Id, HolidayRequestEventTypes.CancellationDenied, accountantUserId, note.Trim());
 
@@ -462,7 +462,7 @@ public List<RequestEventDto> GetEvents(Guid userId, bool seeAll, Guid requestId)
         var availableBefore = line.AvailableHours - reserved;
         var availableAfter = availableBefore - hours;
         
-        //Weeks 1-5 may go into debt (rule: DebtMaxWeeks, in this person's hours)
+        //Weeks 1-5 may go into debt ( our rule: DebtMaxWeeks, in this person's hours)
         var floor = 0m;
         if (account == LedgerAccounts.Week15)
         {
