@@ -1,0 +1,6 @@
+**/bin
+**/obj
+Tests
+*.db
+*.db-shm
+*.db-wal

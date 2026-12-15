@@ -1,0 +1,32 @@
+# Backend API: https://bevacationplan-api.fly.dev (Swagger at /swagger)
+app = 'bevacationplan-api'
+primary_region = 'fra'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[env]
+  ConnectionStrings__Default = 'Data Source=/data/holiday.db'
+  Cors__Origin = 'https://bevacationplan-web.fly.dev'
+  # Jwt__Key is a secret: set it with "fly secrets set", never in this file
+  # The machine has only 256 MB: make .NET give memory back sooner (0-9, higher = more eager)
+  DOTNET_GCConserveMemory = '7'
+  # and cap its heap at 70% of the machine (the value is hexadecimal: 0x46 = 70)
+  DOTNET_GCHeapHardLimitPercent = '0x46'
+
+[mounts]
+  source = 'data'
+  destination = '/data'
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '256mb'
+  cpus = 1
+  memory_mb = 256

@@ -1,0 +1,6 @@
+# Installed inside the image instead (the Windows copy would not run on Linux)
+node_modules
+dist
+test-results
+playwright-report
+.env*
