@@ -120,20 +120,30 @@ The API validates:
 - Issuer.
 - Audience.
 - Expiration time.
+<img width="713" height="326" alt="image" src="https://github.com/user-attachments/assets/b103461a-77c8-4c90-85a1-c7ff557eb4e6" />
 
 The configured token lifetime is 15 minutes by default, with no additional clock skew.
 
 ### CORS
 
 Cross-Origin Resource Sharing (CORS) is configured to allow requests from the frontend origin specified in the backend configuration.
+<img width="662" height="53" alt="image" src="https://github.com/user-attachments/assets/2268de56-30e2-48ac-822b-43c3b48c96a7" />
+
 
 ### Error handling
 
 Unhandled backend exceptions are logged on the server. The API returns a generic HTTP 500 response instead of exposing internal exception details to the client.
 
+<img width="785" height="298" alt="image" src="https://github.com/user-attachments/assets/5b32b844-ef68-4349-86f4-d8e9cbe6d583" />
+
+
 ### Configuration security
 
 Before starting, the application checks that the JWT signing key is at least 32 characters long. For production, sensitive values should be supplied through environment variables or a secure secret-management solution, rather than committed to source control.
+<img width="679" height="68" alt="image" src="https://github.com/user-attachments/assets/21dc5085-f3be-4166-846b-e8d4b90a1716" />
+
+<img width="419" height="116" alt="image" src="https://github.com/user-attachments/assets/b5cba8de-c1fb-4ca3-87f4-5bacb33ad14a" />
+
 
 ## 5. What the system does
  
